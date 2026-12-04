@@ -72,7 +72,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     ) { Panoramas.resetTitleBackground() }
 
     var leavePanorama by switch(name = "Panorama on leave", def = false, description = "Takes a panorama when you leave a world and makes it your title background.", category = GENERAL, subcategory = GENERAL)
-    var leavePanoramaSize by dropdown(name = "Face size", defaultOption = 1024, options = AutoPanoramas.SIZES.toTypedArray(), description = "Bigger faces look sharper but make leaving slower.", category = GENERAL, subcategory = GENERAL, stringTransformer = { "$it px" })
+    var leavePanoramaSize by dropdown(name = "Panorama quality", defaultOption = 1024, options = AutoPanoramas.SIZES.toTypedArray(), description = "Higher looks sharper but makes leaving a world slower.", category = GENERAL, subcategory = GENERAL, stringTransformer = { "$it px" })
 
     @Suppress("unused")
     private val screenshotKey by Provider(
@@ -97,7 +97,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
 
     var highResWidth by number(name = "Width", def = 3840f, description = "Width of custom high-res screenshots.", category = CAPTURE, subcategory = HIGH_RES, unit = "px", min = 16f, max = 16384f)
     var highResHeight by number(name = "Height", def = 2160f, description = "Height of custom high-res screenshots.", category = CAPTURE, subcategory = HIGH_RES, unit = "px", min = 16f, max = 16384f)
-    var highResDelay by slider(name = "Delay", def = 3f, description = "Frames to wait at the new size so the image can settle.", category = CAPTURE, subcategory = HIGH_RES, min = 1f, max = 20f, step = 1f)
+    var highResDelay by slider(name = "Delay", def = 3f, description = "Frames to wait before capturing, so the image is ready.", category = CAPTURE, subcategory = HIGH_RES, unit = "frames", min = 1f, max = 20f, step = 1f)
     var highResHideHud by Provider(false, null, null, null, null, Boolean::class.javaObjectType, Visualizer.SwitchVisualizer()) {
         addMetadata("hidden", true)
     }
@@ -105,7 +105,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     var fastCapture by switch(
         name = "Fast saving",
         def = true,
-        description = "Saves on background threads with a faster encoder; turn it off if another mod needs vanilla saving.",
+        description = "Saves screenshots in the background, so the game doesn't freeze. Turn this off if screenshots fail to save with another mod.",
         category = SAVING,
         subcategory = GENERAL,
     )
@@ -113,7 +113,8 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     var fileName by text(
         name = "File name",
         def = "%time%",
-        description = "Accepts %time%, %date%, %clock%, %year%, %month%, %day%, %world%, %dimension%, %player%, %version% and %count%; use / for folders (needs fast saving).",
+        description = "Tags like %time%, %world% and %count% are filled in for you. Use / for folders. Needs fast saving.\n" +
+            "All tags: %time%, %date%, %clock%, %year%, %month%, %day%, %world%, %dimension%, %player%, %version%, %count%.",
         category = SAVING,
         subcategory = NORMAL_SHOTS,
     )
@@ -122,7 +123,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     var normalFormat by dropdown(name = "Format", defaultOption = ImageFormat.PNG, options = ImageFormat.entries.toTypedArray(), description = FORMAT_INFO, category = SAVING, subcategory = NORMAL_SHOTS, stringTransformer = { it.displayName })
     var normalQuality by slider(name = "Quality", def = 90f, description = QUALITY_INFO, category = SAVING, subcategory = NORMAL_SHOTS, min = 10f, max = 100f, step = 5f)
     var normalColours by dropdown(name = "Colours", defaultOption = 0, options = arrayOf(0, 256, 128, 64), description = COLOURS_INFO, category = SAVING, subcategory = NORMAL_SHOTS, stringTransformer = { if (it == 0) "All colours" else "$it colours" })
-    var normalDither by switch(name = "Dithering", def = true, description = DITHER_INFO, category = SAVING, subcategory = NORMAL_SHOTS)
+    var normalDither by switch(name = "Smooth colour bands", def = true, description = DITHER_INFO, category = SAVING, subcategory = NORMAL_SHOTS)
     var normalResize by dropdown(name = "Resize", defaultOption = ResizeMode.NONE, options = ResizeMode.entries.toTypedArray(), description = RESIZE_INFO, category = SAVING, subcategory = NORMAL_SHOTS, stringTransformer = { it.displayName })
     var normalScale by slider(name = "Scale", def = 50f, description = SCALE_INFO, category = SAVING, subcategory = NORMAL_SHOTS, unit = "%", min = 10f, max = 100f, step = 5f)
     var normalMaxWidth by number(name = "Max width", def = 1920f, description = MAX_WIDTH_INFO, category = SAVING, subcategory = NORMAL_SHOTS, unit = "px", min = 160f, max = 16384f)
@@ -143,7 +144,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     var highResFormat by dropdown(name = "Format", defaultOption = ImageFormat.PNG, options = ImageFormat.entries.toTypedArray(), description = FORMAT_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS, stringTransformer = { it.displayName })
     var highResQuality by slider(name = "Quality", def = 90f, description = QUALITY_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS, min = 10f, max = 100f, step = 5f)
     var highResColours by dropdown(name = "Colours", defaultOption = 0, options = arrayOf(0, 256, 128, 64), description = COLOURS_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS, stringTransformer = { if (it == 0) "All colours" else "$it colours" })
-    var highResDither by switch(name = "Dithering", def = true, description = DITHER_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS)
+    var highResDither by switch(name = "Smooth colour bands", def = true, description = DITHER_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS)
     var highResResize by dropdown(name = "Resize", defaultOption = ResizeMode.NONE, options = ResizeMode.entries.toTypedArray(), description = RESIZE_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS, stringTransformer = { it.displayName })
     var highResScale by slider(name = "Scale", def = 50f, description = SCALE_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS, unit = "%", min = 10f, max = 100f, step = 5f)
     var highResMaxWidth by number(name = "Max width", def = 1920f, description = MAX_WIDTH_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS, unit = "px", min = 160f, max = 16384f)
@@ -187,7 +188,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     var uploadFormat by dropdown(name = "Format", defaultOption = ImageFormat.PNG, options = ImageFormat.entries.toTypedArray(), description = FORMAT_INFO, category = UPLOADING, subcategory = GENERAL, stringTransformer = { it.displayName })
     var uploadQuality by slider(name = "Quality", def = 90f, description = QUALITY_INFO, category = UPLOADING, subcategory = GENERAL, min = 10f, max = 100f, step = 5f)
     var uploadColours by dropdown(name = "Colours", defaultOption = 0, options = arrayOf(0, 256, 128, 64), description = COLOURS_INFO, category = UPLOADING, subcategory = GENERAL, stringTransformer = { if (it == 0) "All colours" else "$it colours" })
-    var uploadDither by switch(name = "Dithering", def = true, description = DITHER_INFO, category = UPLOADING, subcategory = GENERAL)
+    var uploadDither by switch(name = "Smooth colour bands", def = true, description = DITHER_INFO, category = UPLOADING, subcategory = GENERAL)
     var uploadResize by dropdown(name = "Resize", defaultOption = ResizeMode.NONE, options = ResizeMode.entries.toTypedArray(), description = RESIZE_INFO, category = UPLOADING, subcategory = GENERAL, stringTransformer = { it.displayName })
     var uploadScale by slider(name = "Scale", def = 50f, description = SCALE_INFO, category = UPLOADING, subcategory = GENERAL, unit = "%", min = 10f, max = 100f, step = 5f)
     var uploadMaxWidth by number(name = "Max width", def = 1920f, description = MAX_WIDTH_INFO, category = UPLOADING, subcategory = GENERAL, unit = "px", min = 160f, max = 16384f)
