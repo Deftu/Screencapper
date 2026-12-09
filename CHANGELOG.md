@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-09
+
+### Added
+
+- Works on Minecraft 26.4, where it needs OneConfig 1.11.2 or newer.
+
 ### Changed
 
 - Fabric now logs a warning at launch if Smooth Loading Screen or the Faster Screenshots library it bundles is installed. Screencapper's panorama on leave covers what it does.
