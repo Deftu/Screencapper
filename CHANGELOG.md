@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-09
+
 ### Fixed
 
 - Panoramas work again on Minecraft 26.2 with Sodium. They failed with "Couldn't take panorama".
