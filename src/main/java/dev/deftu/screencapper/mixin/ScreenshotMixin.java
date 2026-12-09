@@ -18,8 +18,12 @@ import java.io.File;
 import java.util.Map;
 
 //? if >=1.21 {
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.network.chat.Component;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 import java.util.function.Consumer;
@@ -50,31 +54,42 @@ public class ScreenshotMixin {
         return ScreenshotCapture.wrap(consumer, Component::getString);
     }
 
-    //? if >=1.21.8 {
-    @WrapMethod(method = "grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;ILjava/util/function/Consumer;)V")
-    private static void screencapper$saveFast(File workDir, String forceName, RenderTarget target, int downscale, Consumer<Component> callback, Operation<Void> original) {
+    //? if >=26.1 {
+    @WrapOperation(method = "grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;ILjava/util/function/Consumer;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Screenshot;takeScreenshot(Lcom/mojang/blaze3d/pipeline/RenderTarget;ILjava/util/function/Consumer;)V"))
+    private static void screencapper$saveFast(RenderTarget target, int downscale, Consumer<NativeImage> save, Operation<Void> original, @Local(argsOnly = true, name = "workDir") File workDir, @Local(argsOnly = true, name = "forceName") String forceName, @Local(argsOnly = true, name = "callback") Consumer<Component> callback) {
         ShutterSound.play();
-        if (!FastCapture.isActive()) {
-            original.call(workDir, forceName, target, downscale, callback);
-            return;
-        }
-
-    //?} else {
-    /*@WrapMethod(method = "grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;Ljava/util/function/Consumer;)V")
+        if (FastCapture.isActive()) screencapper$save(workDir, forceName, target, downscale, callback);
+        else original.call(target, downscale, save);
+    }
+    //?} else if >=1.21.8 {
+    /*@WrapOperation(method = "grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;ILjava/util/function/Consumer;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Screenshot;takeScreenshot(Lcom/mojang/blaze3d/pipeline/RenderTarget;ILjava/util/function/Consumer;)V"))
+    private static void screencapper$saveFast(RenderTarget target, int downscale, Consumer<NativeImage> save, Operation<Void> original, @Local(argsOnly = true) File workDir, @Local(argsOnly = true) String forceName, @Local(argsOnly = true) Consumer<Component> callback) {
+        ShutterSound.play();
+        if (FastCapture.isActive()) screencapper$save(workDir, forceName, target, downscale, callback);
+        else original.call(target, downscale, save);
+    }
+    *///?} else if >=1.21.5 {
+    /*@WrapOperation(method = "grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;Ljava/util/function/Consumer;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Screenshot;takeScreenshot(Lcom/mojang/blaze3d/pipeline/RenderTarget;Ljava/util/function/Consumer;)V"))
+    private static void screencapper$saveFast(RenderTarget target, Consumer<NativeImage> save, Operation<Void> original, @Local(argsOnly = true) File workDir, @Local(argsOnly = true) String forceName, @Local(argsOnly = true) Consumer<Component> callback) {
+        ShutterSound.play();
+        if (FastCapture.isActive()) screencapper$save(workDir, forceName, target, 1, callback);
+        else original.call(target, save);
+    }
+    *///?} else {
+    /*@WrapMethod(method = "_grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;Ljava/util/function/Consumer;)V")
     private static void screencapper$saveFast(File workDir, String forceName, RenderTarget target, Consumer<Component> callback, Operation<Void> original) {
         ShutterSound.play();
-        if (!FastCapture.isActive()) {
-            original.call(workDir, forceName, target, callback);
-            return;
-        }
-
-        int downscale = 1;
+        if (FastCapture.isActive()) screencapper$save(workDir, forceName, target, 1, callback);
+        else original.call(workDir, forceName, target, callback);
+    }
     *///?}
-        Consumer<Component> reply = ScreenshotCapture.wrap(callback, Component::getString);
+
+    @Unique
+    private static void screencapper$save(File workDir, String forceName, RenderTarget target, int downscale, Consumer<Component> callback) {
         File file = FastCapture.nextFile(workDir, forceName);
         Map<String, String> metadata = MetadataCollector.collect();
         CaptureSource.read(target, downscale, (width, height, pixels, release) -> FastCapture.save(file, width, height, pixels, release, error ->
-            reply.accept(error == null ? CaptureResults.success(file) : CaptureResults.failure(error)), CaptureKind.NORMAL, metadata));
+            callback.accept(error == null ? CaptureResults.success(file) : CaptureResults.failure(error)), CaptureKind.NORMAL, metadata));
     }
     //?} else {
     /*@WrapMethod(method = "take(Ljava/io/File;Ljava/lang/String;IILnet/minecraft/client/render/pipeline/RenderTarget;)Lnet/minecraft/text/Text;")

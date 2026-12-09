@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Fabric now logs a warning at launch if Smooth Loading Screen or the Faster Screenshots library it bundles is installed. Screencapper's panorama on leave covers what it does.
+
+### Fixed
+
+- Mods that take their own screenshots in the background, like Smooth Loading Screen's panoramas, no longer leave them in your screenshots folder or post them in chat.
+
 ## [2.3.0] - 2026-12-01
 
 ### Added

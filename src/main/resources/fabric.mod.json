@@ -61,5 +61,9 @@
         "screenshotmessageenhancer": "*",
         "screenshotcompression": "*",
         "fabrishot": "*"
+    },
+    "conflicts": {
+        "smoothloadingscreen": "*",
+        "fasterscreenshots": "*"
     }
 }
