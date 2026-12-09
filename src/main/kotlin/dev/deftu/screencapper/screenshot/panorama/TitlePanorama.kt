@@ -9,7 +9,13 @@ import org.polyfrost.oneconfig.api.event.v1.events.TickEvent
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 
-//? if >=1.21.8 {
+//? if >=26.4 {
+/*import com.mojang.blaze3d.platform.NativeImage
+import net.minecraft.client.renderer.texture.CubemapTextureProvider
+import net.minecraft.client.renderer.texture.TextureContents
+import net.minecraft.client.resources.metadata.texture.TextureMetadataSection
+import net.minecraft.server.packs.resources.ResourceManager
+*///?} else if >=1.21.8 {
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.renderer.texture.CubeMapTexture
 import net.minecraft.client.renderer.texture.TextureContents
@@ -134,8 +140,70 @@ object TitlePanorama {
     //? if >=1.21.8 {
     private val CUBE: Identifier = Identifier.withDefaultNamespace(BASE)
 
+    private fun capturedCube(captured: List<IntArray>?, size: Int): NativeImage? =
+        captured?.let { faces -> painted(size, size * PanoramaLayout.CUBE_ORDER.size) { stacked -> paint(stacked, PanoramaLayout.stackCube(faces, size), size, size * PanoramaLayout.CUBE_ORDER.size) } }
+
+    private fun stackFolder(dir: File): NativeImage {
+        val faces = checkNotNull(PanoramaFolder.faces(dir)) { "The panorama no longer has six matching faces" }
+        val images = ArrayList<NativeImage>()
+        try {
+            for (file in faces) images += file.inputStream().use(NativeImage::read)
+            val width = images[0].width
+            val height = images[0].height
+            check(images.all { it.width == width && it.height == height }) { "The panorama faces differ in size" }
+            return painted(width, height * PanoramaLayout.CUBE_ORDER.size) { stacked ->
+                PanoramaLayout.CUBE_ORDER.forEachIndexed { slot, face -> images[face].copyRect(stacked, 0, 0, 0, slot * height, width, height, false, true) }
+            }
+        } finally {
+            images.forEach(NativeImage::close)
+        }
+    }
+
+    private fun cubeMetadata(): TextureMetadataSection {
+        //? if >=1.21.11 {
+        return TextureMetadataSection(true, false, MipmapStrategy.MEAN, 0f)
+        //?} else {
+        /*return TextureMetadataSection(true, false)
+        *///?}
+    }
+
+    private fun folderContents(dir: File, captured: NativeImage?, fallback: () -> TextureContents): TextureContents {
+        if (captured != null) return TextureContents(captured, cubeMetadata())
+        return runCatching { TextureContents(stackFolder(dir), cubeMetadata()) }.getOrElse {
+            Screencapper.LOGGER.warn("Couldn't load the title panorama, using vanilla's", it)
+            state.missed()
+            fallback()
+        }
+    }
+    //?}
+
+    //? if >=26.4 {
+    /*private fun override(dir: File, captured: List<IntArray>?, size: Int) {
+        swapCube(FolderCubeMap(dir, capturedCube(captured, size)))
+    }
+
+    private fun restore() {
+        swapCube(CubemapTextureProvider())
+    }
+
+    // Providers otherwise load on first use, which for the panorama is inside a render pass where uploads aren't allowed
+    private fun swapCube(provider: CubemapTextureProvider) {
+        val manager = Minecraft.getInstance().textureManager
+        manager.registerProvider(CUBE, provider)
+        manager.getTexture(CUBE)
+    }
+
+    // Resource reloads prepare the texture again, so the captured image is only used for the first load
+    private class FolderCubeMap(private val dir: File, @Volatile private var captured: NativeImage?) : CubemapTextureProvider() {
+        override fun prepareState(resourceManager: ResourceManager, identifier: Identifier): TextureContents {
+            val image = captured
+            captured = null
+            return folderContents(dir, image) { super.prepareState(resourceManager, identifier) }
+        }
+    }
+    *///?} else if >=1.21.8 {
     private fun override(dir: File, captured: List<IntArray>?, size: Int) {
-        val image = captured?.let { faces -> painted(size, size * PanoramaLayout.CUBE_ORDER.size) { stacked -> paint(stacked, PanoramaLayout.stackCube(faces, size), size, size * PanoramaLayout.CUBE_ORDER.size) } }
+        val image = capturedCube(captured, size)
         try {
             Minecraft.getInstance().textureManager.registerAndLoad(CUBE, FolderCubeMap(CUBE, dir, image))
         } catch (e: Throwable) {
@@ -152,36 +220,7 @@ object TitlePanorama {
         override fun loadContents(resourceManager: ResourceManager): TextureContents {
             val image = captured
             captured = null
-            if (image != null) return TextureContents(image, metadata())
-            return runCatching { TextureContents(stack(), metadata()) }.getOrElse {
-                Screencapper.LOGGER.warn("Couldn't load the title panorama, using vanilla's", it)
-                state.missed()
-                super.loadContents(resourceManager)
-            }
-        }
-
-        private fun stack(): NativeImage {
-            val faces = checkNotNull(PanoramaFolder.faces(dir)) { "The panorama no longer has six matching faces" }
-            val images = ArrayList<NativeImage>()
-            try {
-                for (file in faces) images += file.inputStream().use(NativeImage::read)
-                val width = images[0].width
-                val height = images[0].height
-                check(images.all { it.width == width && it.height == height }) { "The panorama faces differ in size" }
-                return painted(width, height * PanoramaLayout.CUBE_ORDER.size) { stacked ->
-                    PanoramaLayout.CUBE_ORDER.forEachIndexed { slot, face -> images[face].copyRect(stacked, 0, 0, 0, slot * height, width, height, false, true) }
-                }
-            } finally {
-                images.forEach(NativeImage::close)
-            }
-        }
-
-        private fun metadata(): TextureMetadataSection {
-            //? if >=1.21.11 {
-            return TextureMetadataSection(true, false, MipmapStrategy.MEAN, 0f)
-            //?} else {
-            /*return TextureMetadataSection(true, false)
-            *///?}
+            return folderContents(dir, image) { super.loadContents(resourceManager) }
         }
     }
     //?} else if >=1.21.4 {

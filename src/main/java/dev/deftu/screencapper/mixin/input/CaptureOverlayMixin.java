@@ -30,7 +30,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 /*@Mixin(GameRenderer.class)
 *///?}
 public class CaptureOverlayMixin {
-    //? if >=26.1 {
+    //? if >=26.4 {
+    /*@Inject(method = "extractRenderState", at = @At("TAIL"))
+    private void screencapper$drawOverlay(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        CaptureOverlay.render(graphics);
+    }
+    *///?} else if >=26.1 {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void screencapper$drawOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         CaptureOverlay.render(graphics);

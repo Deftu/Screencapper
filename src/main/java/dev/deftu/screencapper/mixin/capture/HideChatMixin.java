@@ -33,7 +33,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 /*@Mixin(GameGui.class)
 *///?}
 public class HideChatMixin {
-    //? if >=26.2 {
+    //? if >=26.4 {
+    /*@WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractChat(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
+    private boolean screencapper$hideChat(Hud hud, GuiGraphicsExtractor graphics) {
+        return !HiddenLayers.hidesChat();
+    }
+    *///?} else if >=26.2 {
     @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractChat(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V"))
     private boolean screencapper$hideChat(Hud hud, GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         return !HiddenLayers.hidesChat();

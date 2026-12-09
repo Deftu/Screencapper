@@ -2,6 +2,9 @@ package dev.deftu.screencapper
 
 import dev.deftu.screencapper.config.ScreencapperConfig
 import net.minecraft.client.Minecraft
+//? if >=26.4 {
+/*import net.minecraft.core.Holder
+*///?}
 //? if >=1.21.11 {
 import net.minecraft.client.resources.sounds.SimpleSoundInstance
 import net.minecraft.resources.Identifier
@@ -29,7 +32,10 @@ object ShutterSound {
     }
 
     private fun start(volume: Float) {
-        //? if >=1.21.11 {
+        //? if >=26.4 {
+        /*val event = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(NAMESPACE, PATH))
+        Minecraft.getInstance().soundManager.play(SimpleSoundInstance.forUI(Holder.direct(event), 1f, volume))
+        *///?} else if >=1.21.11 {
         val event = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(NAMESPACE, PATH))
         Minecraft.getInstance().soundManager.play(SimpleSoundInstance.forUI(event, 1f, volume))
         //?} else if >=1.21 {
