@@ -20,6 +20,10 @@ import net.minecraft.client.CameraType
 import com.mojang.blaze3d.pipeline.RenderTarget
 import net.minecraft.client.DeltaTracker
 //?}
+//? if >=26.2 {
+import dev.deftu.screencapper.Screencapper
+import net.minecraft.client.renderer.feature.FeatureRenderDispatcher
+//?}
 //? if >=1.21.11 && <26.1 {
 /*import net.minecraft.client.renderer.PanoramicScreenshotParameters
 import org.joml.Vector3f
@@ -133,7 +137,16 @@ object PanoramaRenderer {
             target.resize(side, side)
             for (face in PanoramaLayout.FACES) {
                 look(face.yaw(view.yaw), face.pitch)
-                renderFace()
+                //? if >=26.2 {
+                try {
+                    renderFace()
+                } catch (e: Throwable) {
+                    closeOpenFeatureFrame()
+                    throw e
+                }
+                //?} else {
+                /*renderFace()
+                *///?}
                 CaptureSource.read(target, factor) { width, height, pixels, release -> request.sink.accept(face.index, width, height, pixels, release) }
             }
         } finally {
@@ -196,6 +209,18 @@ object PanoramaRenderer {
         *///?}
     }
 
+    //? if >=26.2 {
+    // A level render that throws partway leaves the shared feature frame open, and the next game frame crashes trying to begin it again
+    private fun closeOpenFeatureFrame() {
+        runCatching {
+            val dispatcher = Minecraft.getInstance().gameRenderer.featureRenderDispatcher()
+            val frame = FeatureRenderDispatcher::class.java.getDeclaredField("preparedFrame").apply { isAccessible = true }.get(dispatcher) as AutoCloseable
+            val context = frame.javaClass.getDeclaredField("context").apply { isAccessible = true }
+            if (context.get(frame) != null) frame.close()
+        }.onFailure { Screencapper.LOGGER.warn("Couldn't close the render frame a failed panorama left open", it) }
+    }
+    //?}
+
     private fun renderFace() {
         val renderer = Minecraft.getInstance().gameRenderer
         //? if >=26.3 {
@@ -204,6 +229,7 @@ object PanoramaRenderer {
         renderer.renderLevel()
         //?} else if >=26.2 {
         /*renderer.update(DeltaTracker.ONE)
+        renderer.extract(DeltaTracker.ONE, true)
         renderer.renderLevel(DeltaTracker.ONE)
         *///?} else if >=26.1 {
         /*renderer.update(DeltaTracker.ONE, true)
