@@ -650,6 +650,8 @@ private fun Viewer(screenshot: Screenshot, list: List<Screenshot>, onNavigate: (
     var fullscreen by remember { mutableStateOf(false) }
     val zooms = remember { RecentZooms() }
     val zoom = zooms[screenshot.file]
+    val stageFocus = remember { FocusRequester() }
+    FocusOnResume(stageFocus, enabled = !fullscreen && ScreenshotsPage.renaming == null && ScreenshotsPage.organizing == null && !Confirm.hasPending)
 
     MasterDetailLayout(
         list = {
@@ -659,7 +661,7 @@ private fun Viewer(screenshot: Screenshot, list: List<Screenshot>, onNavigate: (
                     count = list.size,
                     index = index.coerceAtLeast(0),
                     onIndexChange = { at -> list.getOrNull(at)?.let(onNavigate) },
-                    modifier = Modifier.weight(1f).fillMaxWidth().controllerZoom(zoom, onPress = { fullscreen = true }),
+                    modifier = Modifier.weight(1f).fillMaxWidth().controllerZoom(zoom, onPress = { fullscreen = true }).focusRequester(stageFocus),
                     onDismiss = onClose,
                     thumbnail = { at -> ScreenshotImage(list[at], THUMBNAIL_WIDTH, Modifier.fillMaxSize(), ContentScale.Crop) },
                     thumbnailLabel = { at -> list[at].file.nameWithoutExtension },

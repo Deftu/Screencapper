@@ -16,10 +16,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -40,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.deftu.screencapper.screenshot.Screenshot
 import org.polyfrost.compose.host.controller.ControllerAxes
 import org.polyfrost.compose.host.controller.controllerArrows
@@ -60,6 +64,7 @@ import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 private const val FULLSCREEN_WIDTH = 2560
 private const val BACKDROP_ALPHA = 0.9f
 private val GUTTER = 72.dp
+private const val FOCUS_SETTLE_FRAMES = 3
 
 private object WindowOrigin : PopupPositionProvider {
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset = IntOffset.Zero
@@ -82,7 +87,7 @@ internal fun FullscreenViewer(screenshot: Screenshot, list: List<Screenshot>, on
     LaunchedEffect(Unit) { fade.animateTo(1f, Motion.finiteSpec(tween(Motion.standard))) }
 
     Popup(WindowOrigin, null, PopupProperties(focusable = true, clippingEnabled = false)) {
-        LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+        FocusOnResume(focus)
         ProvideThemeVariant(dark = true) {
             val theme = OneConfigTheme.current
             val spacing = theme.spacing
@@ -167,5 +172,21 @@ private fun FullscreenFrame(screenshot: Screenshot, zoom: ZoomState, modifier: M
 private fun Modifier.swallowPresses(): Modifier = pointerInput(Unit) {
     awaitPointerEventScope {
         while (true) awaitPointerEvent().changes.forEach { it.consume() }
+    }
+}
+
+/**
+ * Requests [focus] once the page is shown and again each time OneConfig reopens onto it. OneConfig keeps
+ * the page composed while closed but clears focus on close, and instant search takes focus a frame after
+ * opening, so the request waits a few frames. Waiting also lets nodes inside subcompositions attach first.
+ */
+@Composable
+internal fun FocusOnResume(focus: FocusRequester, enabled: Boolean = true) {
+    var resumes by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { resumes++ }
+    LaunchedEffect(resumes, enabled) {
+        if (resumes == 0 || !enabled) return@LaunchedEffect
+        repeat(FOCUS_SETTLE_FRAMES) { withFrameNanos { } }
+        runCatching { focus.requestFocus() }
     }
 }

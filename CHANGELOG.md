@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - On 1.8.9, screenshots taken with fast saving off now include the OneConfig menu and other menus built on Compose.
+- Left and right arrow keys now switch screenshots in the full-screen viewer, and keep working when you reopen OneConfig onto the Screenshots page.
 
 ## [2.4.1] - 2026-12-09
 
