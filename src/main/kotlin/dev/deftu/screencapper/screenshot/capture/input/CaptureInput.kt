@@ -22,6 +22,7 @@ import dev.deftu.screencapper.screenshot.capture.HighResCapture
 import dev.deftu.screencapper.screenshot.capture.compression.CompressionProfile
 import dev.deftu.screencapper.screenshot.capture.compression.CompressionProfiles
 import dev.deftu.screencapper.screenshot.panorama.TitlePanorama
+import net.fabricmc.loader.api.FabricLoader
 import org.polyfrost.compose.host.controller.ControllerAction
 import org.polyfrost.compose.host.controller.ControllerContext
 import org.polyfrost.compose.host.controller.Controllers
@@ -46,7 +47,8 @@ object CaptureInput {
     private var heldBy: Any? = null
     private var isHeld: () -> Boolean = { false }
     private var pending: PendingShot<Frame>? = null
-    private val frameReads = ArrayList<CaptureSource.Sink>()
+    private val frameTasks = ArrayList<Runnable>()
+    private val polyPlusDefersShots by lazy { FabricLoader.getInstance().isModLoaded("polyplus") }
 
     private var timerEndsAt = -1L
         set(value) {
@@ -128,17 +130,31 @@ object CaptureInput {
 
     private fun readFrame(sink: CaptureSource.Sink) {
         //? if <1.21 {
-        /*frameReads += sink
+        /*frameTasks += Runnable { CaptureSource.readMain(sink) }
         *///?} else {
         CaptureSource.readMain(sink)
         //?}
     }
 
-    private fun drainFrameReads() {
-        if (frameReads.isEmpty()) return
-        val reads = frameReads.toList()
-        frameReads.clear()
-        reads.forEach(CaptureSource::readMain)
+    /**
+     * Runs a vanilla screenshot at the next framebuffer render, after every screen has drawn.
+     * Returns false when the caller should take it right away instead.
+     */
+    @JvmStatic
+    fun deferVanillaShot(shot: Runnable): Boolean {
+        // PolyPlus wraps the same key-press call and already delays it on Compose screens. Delaying it here as well
+        // either posts our chat placeholder through PolyPlus as a blank line or pushes the shot a frame later.
+        if (!ScreencapperConfig.enabled || polyPlusDefersShots) return false
+        hookFrames()
+        frameTasks += shot
+        return true
+    }
+
+    private fun runFrameTasks() {
+        if (frameTasks.isEmpty()) return
+        val tasks = frameTasks.toList()
+        frameTasks.clear()
+        tasks.forEach(Runnable::run)
     }
 
     @JvmStatic
@@ -183,7 +199,7 @@ object CaptureInput {
 
     private fun onFrame() {
         runCatching {
-            drainFrameReads()
+            runFrameTasks()
             frame()
             if (busy()) ArgentumFramebuffer.request()
         }.onFailure {

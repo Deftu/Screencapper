@@ -36,6 +36,7 @@ import net.minecraft.client.render.pipeline.RenderTarget;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import org.lwjgl.input.Keyboard;
+import org.spongepowered.asm.mixin.Unique;
 import java.io.File;
 *///?}
 
@@ -74,11 +75,21 @@ public class ScreenshotKeyMixin {
     private Text screencapper$onScreenshotKey(File gameDir, int width, int height, RenderTarget target, Operation<Text> original) {
         int key = Keyboard.getEventKey();
         boolean repeat = Keyboard.isRepeatEvent() && FastCapture.isActive();
-        if (!repeat && !CaptureInput.onScreenshotKey(key, key != 0)) return original.call(gameDir, width, height, target);
+        if (!repeat && !CaptureInput.onScreenshotKey(key, key != 0)) {
+            // Compose screens draw late in the frame, so a mid-tick read would miss them.
+            boolean deferred = CaptureInput.deferVanillaShot(() -> screencapper$takeVanilla(gameDir, width, height, target, original));
+            if (!deferred) return original.call(gameDir, width, height, target);
+        }
 
         Text placeholder = new LiteralText("");
         LegacyChatSuppression.suppress(placeholder);
         return placeholder;
+    }
+
+    @Unique
+    private static void screencapper$takeVanilla(File gameDir, int width, int height, RenderTarget target, Operation<Text> original) {
+        Text message = original.call(gameDir, width, height, target);
+        if (message != null && !LegacyChatSuppression.consume(message)) Minecraft.getInstance().gui.getChat().addMessage(message);
     }
     *///?}
 }
