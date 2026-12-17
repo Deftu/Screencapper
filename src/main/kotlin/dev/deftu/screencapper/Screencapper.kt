@@ -2,8 +2,8 @@ package dev.deftu.screencapper
 
 import com.mojang.brigadier.arguments.StringArgumentType
 import dev.deftu.screencapper.config.LegacyConfigMigration
+import dev.deftu.screencapper.config.LegacyPreviewHud
 import dev.deftu.screencapper.config.ScreencapperConfig
-import dev.deftu.screencapper.gui.ScreenshotPreviewHud
 import dev.deftu.screencapper.gui.ScreenshotsPage
 import dev.deftu.screencapper.gui.editor.EditorIcons
 import dev.deftu.screencapper.screenshot.Panoramas
@@ -19,7 +19,6 @@ import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
 import org.polyfrost.compose.host.controller.Controllers
 import org.polyfrost.oneconfig.api.commands.v1.CommandManager
-import org.polyfrost.oneconfig.api.hud.v1.HudManager
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.OneConfigUI
 import org.polyfrost.oneconfig.api.ui.v1.page.OneConfigDestination
@@ -38,7 +37,7 @@ object Screencapper : ClientModInitializer {
         ScreencapperConfig.preload()
         LegacyConfigMigration.run()
         ScreencapperConfig.migrateHighResHideHud()
-        HudManager.register(ScreenshotPreviewHud(), ScreencapperConfig.id, "/assets/screencapper/screencapper.svg")
+        LegacyPreviewHud.migrate()
         CaptureInput.install()
         OneConfigPages.registerIfAbsent(ScreenshotsPage)
         EditorIcons.register()

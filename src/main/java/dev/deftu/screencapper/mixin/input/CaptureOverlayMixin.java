@@ -1,5 +1,6 @@
 package dev.deftu.screencapper.mixin.input;
 
+import dev.deftu.screencapper.gui.ScreenshotPreview;
 import dev.deftu.screencapper.gui.wheel.CaptureOverlay;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -33,21 +34,25 @@ public class CaptureOverlayMixin {
     //? if >=26.4 {
     /*@Inject(method = "extractRenderState", at = @At("TAIL"))
     private void screencapper$drawOverlay(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        ScreenshotPreview.render(graphics);
         CaptureOverlay.render(graphics);
     }
     *///?} else if >=26.1 {
     @Inject(method = "extractRenderState", at = @At("TAIL"))
     private void screencapper$drawOverlay(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        ScreenshotPreview.render(graphics);
         CaptureOverlay.render(graphics);
     }
     //?} else if >=1.21 {
     /*@Inject(method = "render", at = @At("TAIL"))
     private void screencapper$drawOverlay(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+        ScreenshotPreview.render(graphics);
         CaptureOverlay.render(graphics);
     }
     *///?} else {
     /*@Inject(method = "render(FJ)V", at = @At("TAIL"))
     private void screencapper$drawOverlay(float tickDelta, long nanoTime, CallbackInfo ci) {
+        ScreenshotPreview.render(null);
         CaptureOverlay.render(null);
     }
     *///?}

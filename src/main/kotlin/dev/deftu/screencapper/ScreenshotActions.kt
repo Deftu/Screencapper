@@ -4,7 +4,7 @@ import dev.deftu.screencapper.clipboard.FileListSelection
 import dev.deftu.screencapper.clipboard.MultiCopy
 import dev.deftu.screencapper.clipboard.MultiCopyResult
 import dev.deftu.screencapper.config.ScreencapperConfig
-import dev.deftu.screencapper.gui.ScreenshotPreviewHud
+import dev.deftu.screencapper.gui.ScreenshotPreview
 import dev.deftu.screencapper.gui.ScreenshotsPage
 import dev.deftu.screencapper.library.UserDataStore
 import dev.deftu.screencapper.metadata.MetadataIndex
@@ -31,7 +31,7 @@ object ScreenshotActions {
 
     fun onCaptured(screenshot: Screenshot) {
         ScreenshotLibrary.changed()
-        ScreenshotPreviewHud.show(screenshot)
+        ScreenshotPreview.show(screenshot)
         if (ScreencapperConfig.autoCopy) copy(screenshot, quiet = true)
         if (ScreencapperConfig.autoUpload) upload(screenshot)
     }
@@ -139,7 +139,7 @@ object ScreenshotActions {
             MetadataIndex.forget(screenshot.id)
             UserDataStore.forget(screenshot.id)
             ScreenshotLibrary.changed()
-            ScreenshotPreviewHud.dismiss(screenshot)
+            ScreenshotPreview.dismiss(screenshot)
             ChatCards.deleted(screenshot)
             if (!quiet) notifySuccess("Deleted", "${screenshot.name} was deleted.")
         } else {
@@ -191,7 +191,7 @@ object ScreenshotActions {
         UploadHistory.move(screenshot.id, renamed.id)
         MetadataIndex.move(screenshot.id, renamed.id)
         UserDataStore.move(screenshot.id, renamed.id)
-        ScreenshotPreviewHud.dismiss(screenshot)
+        ScreenshotPreview.dismiss(screenshot)
         ChatCards.renamed(screenshot, renamed)
         ScreenshotLibrary.changed()
         notifySuccess("Renamed", "${screenshot.name} is now ${renamed.id}.")

@@ -3,6 +3,7 @@ package dev.deftu.screencapper.config
 import dev.deftu.screencapper.Screencapper
 import dev.deftu.screencapper.ScreenshotActions
 import dev.deftu.screencapper.gui.ChatActionsRow
+import dev.deftu.screencapper.gui.PreviewPosition
 import dev.deftu.screencapper.gui.ScreenshotKey
 import dev.deftu.screencapper.gui.UploaderListEditor
 import dev.deftu.screencapper.gui.wheel.WheelOptionsEditor
@@ -30,6 +31,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     private const val PRIVACY = "Privacy"
     private const val ABOUT = "About"
 
+    private const val PREVIEW = "Preview"
     private const val WHEEL = "Capture wheel"
     private const val HIGH_RES = "High-res"
     private const val NORMAL_SHOTS = "Normal screenshots"
@@ -50,7 +52,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
 
     val openScreenshots by button(
         name = "Screenshots",
-        description = "Browse, copy, upload and delete screenshots; the preview's settings are in the HUD editor.",
+        description = "Browse, copy, upload and delete screenshots.",
         category = GENERAL,
         subcategory = GENERAL,
         text = "Open",
@@ -73,6 +75,22 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
 
     var leavePanorama by switch(name = "Panorama on leave", def = false, description = "Takes a panorama when you leave a world and makes it your title background.", category = GENERAL, subcategory = GENERAL)
     var leavePanoramaSize by dropdown(name = "Face size", defaultOption = 1024, options = AutoPanoramas.SIZES.toTypedArray(), description = "Bigger faces look sharper but make leaving slower.", category = GENERAL, subcategory = GENERAL, stringTransformer = { "$it px" })
+
+    const val PREVIEW_MIN_WIDTH = 128f
+    const val PREVIEW_MAX_WIDTH = 512f
+
+    var previewEnabled by switch(name = "Screenshot preview", def = true, description = "Shows each new screenshot on screen for a few seconds.", category = GENERAL, subcategory = PREVIEW)
+    var previewPosition by dropdown(name = "Position", defaultOption = PreviewPosition.TOP_LEFT, options = PreviewPosition.entries.toTypedArray(), description = "Where on the screen the preview shows up.", category = GENERAL, subcategory = PREVIEW, stringTransformer = { it.label })
+    var previewWidth by slider(name = "Size", def = 256f, description = "How wide the preview is.", category = GENERAL, subcategory = PREVIEW, unit = "px", min = PREVIEW_MIN_WIDTH, max = PREVIEW_MAX_WIDTH, step = 8f)
+    var previewDuration by slider(name = "Duration", def = 6f, description = "How long the preview stays on screen.", category = GENERAL, subcategory = PREVIEW, unit = "s", min = 1f, max = 30f, step = 1f)
+    var previewHoverActions by switch(name = "Hover actions", def = true, description = "With chat open, hover the preview for copy, upload and delete buttons, or click it to open it in Screenshots.", category = GENERAL, subcategory = PREVIEW)
+    var previewPauseOnHover by switch(name = "Pause on hover", def = true, description = "Keeps the preview on screen while your mouse is over it.", category = GENERAL, subcategory = PREVIEW)
+    var previewFlash by switch(name = "Flash", def = true, description = "Flashes the preview when a screenshot is taken.", category = GENERAL, subcategory = PREVIEW)
+    var previewCountdown by switch(name = "Countdown bar", def = true, description = "Shows how long is left before the preview hides.", category = GENERAL, subcategory = PREVIEW)
+
+    var previewMigrated by Provider(false, null, null, null, null, Boolean::class.javaObjectType, Visualizer.SwitchVisualizer()) {
+        addMetadata("hidden", true)
+    }
 
     @Suppress("unused")
     private val screenshotKey by Provider(
@@ -239,6 +257,12 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
         addCallback(::shutterSound) { refreshHidden(); false }
         addCallback(::titlePanorama) { refreshHidden(); false }
         addCallback(::leavePanorama) { refreshHidden(); false }
+    }
+
+    init {
+        listOf(::previewPosition, ::previewWidth, ::previewDuration, ::previewHoverActions, ::previewPauseOnHover, ::previewFlash, ::previewCountdown)
+            .forEach { hideIf(it) { !previewEnabled } }
+        addCallback(::previewEnabled) { refreshHidden(); false }
     }
 
     init {

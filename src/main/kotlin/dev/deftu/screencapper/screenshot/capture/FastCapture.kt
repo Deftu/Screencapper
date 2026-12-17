@@ -2,7 +2,7 @@ package dev.deftu.screencapper.screenshot.capture
 
 import dev.deftu.screencapper.Screencapper
 import dev.deftu.screencapper.config.ScreencapperConfig
-import dev.deftu.screencapper.gui.ScreenshotPreviewHud
+import dev.deftu.screencapper.gui.ScreenshotPreview
 import dev.deftu.screencapper.screenshot.capture.compression.CompressionProfile
 import dev.deftu.screencapper.screenshot.capture.compression.ImageCompressor
 import dev.deftu.screencapper.screenshot.naming.NameTemplate
@@ -77,7 +77,7 @@ object FastCapture {
                 }
                 val image = CapturedImage(argb, width, height)
                 if (preview) {
-                    runCatching { ScreenshotPreviewHud.showCaptured(file, argb, width, height) }
+                    runCatching { ScreenshotPreview.showCaptured(file, argb, width, height) }
                         .onFailure { Screencapper.LOGGER.warn("Couldn't show the screenshot preview", it) }
                 }
                 write(file, image, kind, metadata, profile)
