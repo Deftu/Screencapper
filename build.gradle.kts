@@ -98,7 +98,6 @@ dependencies {
         implementation("org.polyfrost.oneconfig:$module:$oneconfigversion")
     }
     sc.properties.getOrNull<String>("deps.argentum")?.let { modCompileOnly("dev.rdh:argentum:$it") { isTransitive = false } }
-    testImplementation(kotlin("test"))
 }
 
 configurations.runtimeClasspath {
@@ -106,10 +105,6 @@ configurations.runtimeClasspath {
     for (module in arrayOf("ui", "ui-desktop", "ui-skiko", "ui-skiko-desktop")) {
         exclude(group = "org.jetbrains.compose.ui", module = module)
     }
-}
-
-tasks.test {
-    useJUnitPlatform()
 }
 
 loom {
