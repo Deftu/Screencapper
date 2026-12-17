@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Panoramas can now leave out other players or every entity, and name tags, from the shot.
+- The screenshot preview now shows above the pause menu and other menus in a world, and its buttons work there.
+- Choose which buttons the screenshot preview shows.
+- Screenshot message setting: Minecraft's message, the Screencapper card, or nothing.
 
 ### Changed
 

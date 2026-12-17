@@ -20,6 +20,7 @@
     "input.KeyInputMixin",
     "input.MouseButtonMixin",
     "input.MouseMoveMixin",
+    "input.ScreenOverlayMixin",
     "input.ScreenshotKeyMixin",
     "panorama.HideEntitiesMixin",
     "panorama.HideNametagsMixin",

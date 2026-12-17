@@ -1,6 +1,7 @@
 package dev.deftu.screencapper
 
 import dev.deftu.screencapper.chat.ChatLines
+import dev.deftu.screencapper.chat.ScreenshotMessage
 import dev.deftu.screencapper.config.DeletionKind
 import dev.deftu.screencapper.config.ScreencapperConfig
 import dev.deftu.screencapper.screenshot.Panoramas
@@ -47,6 +48,7 @@ object ChatCards {
     private fun actionsKey(key: String) = "actions:$key"
 
     fun captured(screenshot: Screenshot) {
+        if (ScreencapperConfig.screenshotMessage != ScreenshotMessage.CARD) return
         val details = listOfNotNull(
             TIME_FORMAT.format(Instant.ofEpochMilli(screenshot.modified).atZone(ZoneId.systemDefault())),
             resolution(screenshot),

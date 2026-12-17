@@ -2,7 +2,8 @@ package dev.deftu.screencapper.config
 
 import dev.deftu.screencapper.Screencapper
 import dev.deftu.screencapper.ScreenshotActions
-import dev.deftu.screencapper.gui.ChatActionsRow
+import dev.deftu.screencapper.chat.ScreenshotMessage
+import dev.deftu.screencapper.gui.ActionsRow
 import dev.deftu.screencapper.gui.PreviewPosition
 import dev.deftu.screencapper.gui.ScreenshotKey
 import dev.deftu.screencapper.gui.UploaderListEditor
@@ -22,6 +23,7 @@ import org.polyfrost.oneconfig.api.config.v1.KtConfig
 import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.Visualizer
+import org.polyfrost.oneconfig.api.config.v1.migrate.ConfigMigrations
 
 object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Category.QOL, "/assets/screencapper/screencapper.svg") {
     private const val GENERAL = "General"
@@ -85,7 +87,27 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     var previewPosition by dropdown(name = "Position", defaultOption = PreviewPosition.TOP_LEFT, options = PreviewPosition.entries.toTypedArray(), description = "Where on the screen the preview shows up.", category = GENERAL, subcategory = PREVIEW, stringTransformer = { it.label })
     var previewWidth by slider(name = "Size", def = 256f, description = "How wide the preview is.", category = GENERAL, subcategory = PREVIEW, unit = "px", min = PREVIEW_MIN_WIDTH, max = PREVIEW_MAX_WIDTH, step = 8f)
     var previewDuration by slider(name = "Duration", def = 6f, description = "How long the preview stays on screen.", category = GENERAL, subcategory = PREVIEW, unit = "s", min = 1f, max = 30f, step = 1f)
-    var previewHoverActions by switch(name = "Hover actions", def = true, description = "With chat open, hover the preview for copy, upload and delete buttons, or click it to open it in Screenshots.", category = GENERAL, subcategory = PREVIEW)
+    var previewHoverActions by switch(name = "Hover actions", def = true, description = "With chat or a menu like the pause menu open, hover the preview for its buttons, or click it to open it in Screenshots.", category = GENERAL, subcategory = PREVIEW)
+
+    private val previewActions by Provider(
+        null, "Actions", "Buttons shown when you hover the preview.", GENERAL, PREVIEW,
+        Void::class.java, Visualizer { _ -> ActionsRow(previewActionToggles) },
+    )
+
+    var previewCopy by switch(name = "Copy", def = true, description = "Shows the copy button on the preview.", category = GENERAL, subcategory = PREVIEW)
+    var previewUpload by switch(name = "Upload", def = true, description = "Shows the upload button on the preview.", category = GENERAL, subcategory = PREVIEW)
+    var previewOpen by switch(name = "Open", def = false, description = "Shows the open button on the preview.", category = GENERAL, subcategory = PREVIEW)
+    var previewOpenFolder by switch(name = "Open folder", def = false, description = "Shows the open folder button on the preview.", category = GENERAL, subcategory = PREVIEW)
+    var previewDelete by switch(name = "Delete", def = true, description = "Shows the delete button on the preview.", category = GENERAL, subcategory = PREVIEW)
+
+    private val previewActionToggles = listOf(
+        "Copy" to ::previewCopy,
+        "Upload" to ::previewUpload,
+        "Open" to ::previewOpen,
+        "Open folder" to ::previewOpenFolder,
+        "Delete" to ::previewDelete,
+    )
+
     var previewPauseOnHover by switch(name = "Pause on hover", def = true, description = "Keeps the preview on screen while your mouse is over it.", category = GENERAL, subcategory = PREVIEW)
     var previewFlash by switch(name = "Flash", def = true, description = "Flashes the preview when a screenshot is taken.", category = GENERAL, subcategory = PREVIEW)
     var previewCountdown by switch(name = "Countdown bar", def = true, description = "Shows how long is left before the preview hides.", category = GENERAL, subcategory = PREVIEW)
@@ -175,17 +197,22 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     val highResCompressionFields: CompressionFields
         get() = CompressionFields(::highResChoice, ::highResFormat, ::highResQuality, ::highResColours, ::highResDither, ::highResResize, ::highResScale, ::highResMaxWidth, ::highResKeepOriginal)
 
-    var replaceMessage by switch(
-        name = "Replace screenshot message",
-        def = true,
-        description = "Swaps the vanilla screenshot message for a card with quick actions.",
+    var screenshotMessage by dropdown(
+        name = "Screenshot message",
+        defaultOption = ScreenshotMessage.CARD,
+        options = ScreenshotMessage.entries.toTypedArray(),
+        description = "What chat shows when you take a screenshot: Minecraft's message, a card with quick actions, or nothing.",
         category = CHAT,
         subcategory = GENERAL,
+        stringTransformer = { it.label },
     )
+
+    val replaceMessage: Boolean
+        get() = screenshotMessage != ScreenshotMessage.VANILLA
 
     private val chatActions by Provider(
         null, "Actions", "Buttons shown on the screenshot card.", CHAT, GENERAL,
-        Void::class.java, Visualizer { _ -> ChatActionsRow() },
+        Void::class.java, Visualizer { _ -> ActionsRow(chatActionToggles) },
     )
 
     var chatView by switch(name = "View", def = true, description = "Shows the action that opens the screenshot in the Screenshots page.", category = CHAT, subcategory = GENERAL)
@@ -195,9 +222,27 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     var chatOpenFolder by switch(name = "Open folder", def = true, description = "Shows the open folder action.", category = CHAT, subcategory = GENERAL)
     var chatDelete by switch(name = "Delete", def = true, description = "Shows the delete action.", category = CHAT, subcategory = GENERAL)
 
+    private val chatActionToggles = listOf(
+        "View" to ::chatView,
+        "Upload" to ::chatUpload,
+        "Copy" to ::chatCopy,
+        "Open" to ::chatOpen,
+        "Open folder" to ::chatOpenFolder,
+        "Delete" to ::chatDelete,
+    )
+
     var confirmChatDeletes by switch(name = "Confirm deletes", def = true, description = "Asks before deleting a screenshot from chat.", category = CHAT, subcategory = GENERAL)
 
     var chatUploadLinks by switch(name = "Post upload links", def = true, description = "Adds a line with the link when an upload finishes.", category = CHAT, subcategory = GENERAL)
+
+    // Registered before the first hideIf below, which loads the config file.
+    init {
+        ConfigMigrations.register(Screencapper.ID, 1) {
+            editJson(id) {
+                if (remove("replaceMessage") == false) put("screenshotMessage", ScreenshotMessage.VANILLA.ordinal)
+            }
+        }
+    }
 
     var uploaders by Provider(
         "[]", "Uploaders", "Imgur and Catbox are built in, and the starred uploader is the default.", UPLOADING, GENERAL,
@@ -267,13 +312,16 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     init {
         listOf(::previewPosition, ::previewWidth, ::previewDuration, ::previewHoverActions, ::previewPauseOnHover, ::previewFlash, ::previewCountdown)
             .forEach { hideIf(it) { !previewEnabled } }
+        hideIf(::previewActions) { !previewEnabled || !previewHoverActions }
+        listOf(::previewCopy, ::previewUpload, ::previewOpen, ::previewOpenFolder, ::previewDelete).forEach { hideIf(it) { true } }
         addCallback(::previewEnabled) { refreshHidden(); false }
+        addCallback(::previewHoverActions) { refreshHidden(); false }
     }
 
     init {
         listOf(::chatView, ::chatUpload, ::chatCopy, ::chatOpen, ::chatOpenFolder, ::chatDelete).forEach { hideIf(it) { true } }
-        listOf(::chatActions, ::confirmChatDeletes, ::chatUploadLinks).forEach { hideIf(it) { !replaceMessage } }
-        addCallback(::replaceMessage) { refreshHidden(); false }
+        listOf(::chatActions, ::confirmChatDeletes, ::chatUploadLinks).forEach { hideIf(it) { screenshotMessage != ScreenshotMessage.CARD } }
+        addCallback(::screenshotMessage) { refreshHidden(); false }
     }
 
     init {
