@@ -21,6 +21,8 @@
     "input.MouseButtonMixin",
     "input.MouseMoveMixin",
     "input.ScreenshotKeyMixin",
+    "panorama.HideEntitiesMixin",
+    "panorama.HideNametagsMixin",
     "panorama.LeaveWorldMixin",
     "panorama.LeaveWorldTasksMixin",
     "panorama.PanoramaGameRendererMixin"

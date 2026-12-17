@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Panoramas can now leave out other players or every entity, and name tags, from the shot.
+
 ### Changed
 
 - The screenshot preview has moved out of the HUD editor. Its settings now sit under General > Preview, where you can turn it off, resize it, or place it in a corner, at the middle of an edge, or in the centre. A preview you had already placed moves to the nearest of those spots.

@@ -14,6 +14,7 @@ import dev.deftu.screencapper.screenshot.capture.compression.ImageFormat
 import dev.deftu.screencapper.screenshot.capture.compression.ResizeMode
 import dev.deftu.screencapper.screenshot.capture.highres.HighResRenderer
 import dev.deftu.screencapper.screenshot.panorama.AutoPanoramas
+import dev.deftu.screencapper.screenshot.panorama.PanoramaEntities
 import dev.deftu.screencapper.upload.Secrets
 import dev.deftu.screencapper.upload.UploaderProfile
 import dev.deftu.screencapper.upload.UploaderSecrets
@@ -34,6 +35,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     private const val PREVIEW = "Preview"
     private const val WHEEL = "Capture wheel"
     private const val HIGH_RES = "High-res"
+    private const val PANORAMAS = "Panoramas"
     private const val NORMAL_SHOTS = "Normal screenshots"
     private const val HIGH_RES_SHOTS = "High-res screenshots"
     private const val SAVED_WITH = "Saved with screenshots"
@@ -119,6 +121,9 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     var highResHideHud by Provider(false, null, null, null, null, Boolean::class.javaObjectType, Visualizer.SwitchVisualizer()) {
         addMetadata("hidden", true)
     }
+
+    var panoramaHideEntities by dropdown(name = "Hide entities", defaultOption = PanoramaEntities.NOTHING, options = PanoramaEntities.entries.toTypedArray(), description = "Leaves other players, or every entity, out of the panoramas you take.", category = CAPTURE, subcategory = PANORAMAS, stringTransformer = { it.label })
+    var panoramaHideNametags by switch(name = "Hide name tags", def = false, description = "Leaves the names above players and named mobs out of the panoramas you take.", category = CAPTURE, subcategory = PANORAMAS)
 
     var fastCapture by switch(
         name = "Fast saving",
@@ -275,6 +280,11 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
         for (fields in listOf(normalCompressionFields, highResCompressionFields, uploadCompressionFields)) {
             fields.registerVisibility(hideIf = { prop, condition -> hideIf(prop, condition) }, refreshOn = { prop -> addCallback(prop.name, Runnable { refreshHidden() }) })
         }
+    }
+
+    init {
+        hideIf(::panoramaHideNametags) { panoramaHideEntities == PanoramaEntities.ALL }
+        addCallback(::panoramaHideEntities) { refreshHidden(); false }
     }
 
     val profiles: List<UploaderProfile>

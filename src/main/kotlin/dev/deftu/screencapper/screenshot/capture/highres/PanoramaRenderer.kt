@@ -1,5 +1,6 @@
 package dev.deftu.screencapper.screenshot.capture.highres
 
+import dev.deftu.screencapper.config.ScreencapperConfig
 import dev.deftu.screencapper.screenshot.capture.CaptureSource
 import dev.deftu.screencapper.screenshot.capture.input.HiddenLayers
 import dev.deftu.screencapper.screenshot.panorama.PanoramaLayout
@@ -108,6 +109,7 @@ object PanoramaRenderer {
         val restoreCamera = firstPerson()
         try {
             HiddenLayers.hide(false, true)
+            HiddenLayers.hideEntities(ScreencapperConfig.panoramaHideEntities, ScreencapperConfig.panoramaHideNametags)
             setBlockOutline(false)
             active = true
             renderFaces(request, size, view, partialTick)
