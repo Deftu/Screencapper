@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-17
+
 ### Added
 
 - Panoramas can now leave out other players or every entity, and name tags, from the shot.
