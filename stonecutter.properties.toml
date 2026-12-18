@@ -39,5 +39,6 @@ mod.mc_compat = "~26.3"
 mod.mc_releases = ["26.3"]
 
 ["26.4"]
+deps.minecraft = "26.4.1"
 mod.mc_compat = "~26.4"
-mod.mc_releases = ["26.4"]
+mod.mc_releases = ["26.4", "26.4.1"]
