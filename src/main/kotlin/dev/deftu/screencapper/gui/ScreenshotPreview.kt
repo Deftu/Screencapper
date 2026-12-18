@@ -192,7 +192,7 @@ internal object ScreenshotPreview {
         overScreenAt = if (overScreen) System.nanoTime() else 0L
         val target = targetUnderPointer()
         if (hoverTarget != target) hoverTarget = target
-        //? if >=1.21.8 {
+        //? if >=1.21.11 {
         if (overScreen) graphics?.nextStratum()
         //?}
         //? if >=1.21 {
@@ -396,12 +396,12 @@ internal object ScreenshotPreview {
                     Picture(preview, name, now)
                 }
             } else {
-                val shape = OneConfigTheme.current.shapes.medium
+                val shape = PolyTheme.current.shapes.medium
                 Box(
                     frame
                         .aspectRatio(aspect)
                         .clip(shape)
-                        .border(1.dp, OneConfigTheme.current.borderColor, shape)
+                        .border(1.dp, PolyTheme.current.borderColor, shape)
                         .hoverable(source),
                 ) {
                     Picture(preview, name, now)
@@ -457,7 +457,7 @@ internal object ScreenshotPreview {
                     .align(Alignment.BottomStart)
                     .fillMaxWidth(left)
                     .height(2.dp)
-                    .background(OneConfigTheme.accent),
+                    .background(PolyTheme.accent),
             )
         }
     }

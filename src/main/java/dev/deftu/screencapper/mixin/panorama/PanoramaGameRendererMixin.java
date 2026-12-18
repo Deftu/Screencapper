@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.GameRenderer;
 /*import net.minecraft.client.render.GameRenderer;
 *///?}
 
-//? if <1.21.5 {
+//? if <1.21.11 {
 /*import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 *///?}
 
@@ -40,12 +40,7 @@ public class PanoramaGameRendererMixin {
     }
     *///?}
 
-    //? if >=1.21.4 && <1.21.5 {
-    /*@ModifyReturnValue(method = "getFov(Lnet/minecraft/client/Camera;FZ)F", at = @At("RETURN"))
-    private float screencapper$panoramaFov(float original) {
-        return PanoramaRenderer.getActive() ? 90f : original;
-    }
-    *///?} else if >=1.21 && <1.21.4 {
+    //? if >=1.21 && <1.21.11 {
     /*@ModifyReturnValue(method = "getFov(Lnet/minecraft/client/Camera;FZ)D", at = @At("RETURN"))
     private double screencapper$panoramaFov(double original) {
         return PanoramaRenderer.getActive() ? 90.0 : original;

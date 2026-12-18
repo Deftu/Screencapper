@@ -30,7 +30,7 @@ object CaptureResults {
     @JvmStatic
     fun success(file: File): Component {
         ScreenshotCapture.completed(file)
-        //? if >=1.21.5 {
+        //? if >=1.21.11 {
         val click = ClickEvent.OpenFile(file.absoluteFile)
         //?} else {
         /*val click = ClickEvent(ClickEvent.Action.OPEN_FILE, file.absolutePath)

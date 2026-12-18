@@ -13,7 +13,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-//? if >=1.21.5 {
+//? if >=1.21.11 {
 import com.mojang.blaze3d.systems.RenderSystem
 //?} else if >=1.21 {
 /*import com.mojang.blaze3d.platform.Lighting
@@ -27,9 +27,7 @@ import net.minecraft.client.render.platform.GlStateManager
 import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.GL11
 *///?}
-//? if >=1.21.4 && <1.21.5 {
-/*import com.mojang.blaze3d.ProjectionType
-*///?} else if >=1.21 && <1.21.4 {
+//? if >=1.21 && <1.21.11 {
 /*import com.mojang.blaze3d.vertex.VertexSorting
 *///?}
 
@@ -78,7 +76,7 @@ object HighResRenderer {
     @JvmStatic
     val usesTiling: Boolean
         get() {
-            //? if >=1.21.5 {
+            //? if >=1.21.11 {
             return false
             //?} else {
             /*return true
@@ -118,12 +116,12 @@ object HighResRenderer {
             job.reading = true
             ShutterSound.play()
             CaptureSource.readMain { width, height, pixels, release ->
-                //? if <1.21.6 {
+                //? if <1.21.11 {
                 /*MainThread.run { restore(job) }
                 *///?}
                 deliver(job, width, height, pixels, release)
             }
-            //? if >=1.21.6 {
+            //? if >=1.21.11 {
             restore(job)
             //?}
         } catch (e: Throwable) {
@@ -176,7 +174,7 @@ object HighResRenderer {
     @JvmStatic
     fun guiScale(calculated: Int): Int = if (guiScaleOverride > 0) guiScaleOverride else calculated
 
-    //? if >=1.21 && <1.21.5 {
+    //? if >=1.21 && <1.21.11 {
     /*@JvmStatic
     fun applyTile(projection: Matrix4f): Matrix4f {
         val tile = tile ?: return projection
@@ -284,7 +282,7 @@ object HighResRenderer {
     }
 
     private fun resize(job: Job) {
-        //? if >=1.21.5 {
+        //? if >=1.21.11 {
         val window = Minecraft.getInstance().window
         job.oldWidth = window.width
         job.oldHeight = window.height
@@ -298,7 +296,7 @@ object HighResRenderer {
 
     @Suppress("UNUSED_PARAMETER")
     private fun renderHud(job: Job, partialTick: Float) {
-        //? if >=1.21 && <1.21.5 {
+        //? if >=1.21 && <1.21.11 {
         /*val minecraft = Minecraft.getInstance()
         val window = minecraft.window
         val access = window as HighResWindowAccessor
@@ -312,33 +310,20 @@ object HighResRenderer {
             window.setGuiScale(scaledGuiScale(oldScale, oldWidth, oldHeight, job.width, job.height).toDouble())
             minecraft.screen = null
             val ortho = Matrix4f().setOrtho(0f, (window.width / window.guiScale).toFloat(), (window.height / window.guiScale).toFloat(), 0f, 1000f, 21000f)
-            //? if >=1.21.4 {
-            /^RenderSystem.clear(256)
-            RenderSystem.setProjectionMatrix(applyTile(ortho), ProjectionType.ORTHOGRAPHIC)
-            ^///?} else {
-            /^RenderSystem.clear(256, Minecraft.ON_OSX)
+            RenderSystem.clear(256, Minecraft.ON_OSX)
             RenderSystem.setProjectionMatrix(applyTile(ortho), VertexSorting.ORTHOGRAPHIC_Z)
-            ^///?}
             val stack = RenderSystem.getModelViewStack()
             stack.pushMatrix()
             try {
                 stack.translation(0f, 0f, -11000f)
-                //? if <1.21.4 {
-                /^RenderSystem.applyModelViewMatrix()
-                ^///?}
+                RenderSystem.applyModelViewMatrix()
                 Lighting.setupFor3DItems()
                 val graphics = GuiGraphics(minecraft, minecraft.renderBuffers().bufferSource())
-                //? if >=1.21.4 {
-                /^minecraft.gui.render(graphics, minecraft.deltaTracker)
-                ^///?} else {
-                /^minecraft.gui.render(graphics, minecraft.timer)
-                ^///?}
+                minecraft.gui.render(graphics, minecraft.timer)
                 graphics.flush()
             } finally {
                 stack.popMatrix()
-                //? if <1.21.4 {
-                /^RenderSystem.applyModelViewMatrix()
-                ^///?}
+                RenderSystem.applyModelViewMatrix()
             }
         } finally {
             minecraft.screen = screen
@@ -384,7 +369,7 @@ object HighResRenderer {
         minecraft.window.height = height
         minecraft.resizeGui()
         minecraft.gameRenderer.resize(width, height)
-        *///?} else if >=1.21.5 {
+        *///?} else if >=1.21.11 {
         /*val minecraft = Minecraft.getInstance()
         minecraft.window.width = width
         minecraft.window.height = height
@@ -395,7 +380,7 @@ object HighResRenderer {
     internal fun maxTextureSize(): Int {
         //? if >=26.2 {
         return RenderSystem.getDevice().deviceInfo.limits().maxTextureSize()
-        //?} else if >=1.21.5 {
+        //?} else if >=1.21.11 {
         /*return RenderSystem.getDevice().maxTextureSize
         *///?} else {
         /*return MAX_TILED_SIDE
@@ -456,13 +441,7 @@ object HighResRenderer {
 
     @Suppress("UNUSED_PARAMETER")
     private fun renderLevel(width: Int, height: Int, partialTick: Float) {
-        //? if >=1.21.4 && <1.21.5 {
-        /*val minecraft = Minecraft.getInstance()
-        RenderSystem.viewport(0, 0, width, height)
-        minecraft.gameRenderer.renderLevel(minecraft.deltaTracker)
-        minecraft.levelRenderer.doEntityOutline()
-        minecraft.mainRenderTarget.bindWrite(true)
-        *///?} else if >=1.21 && <1.21.4 {
+        //? if >=1.21 && <1.21.11 {
         /*val minecraft = Minecraft.getInstance()
         RenderSystem.viewport(0, 0, width, height)
         minecraft.gameRenderer.renderLevel(minecraft.timer)

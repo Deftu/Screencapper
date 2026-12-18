@@ -12,16 +12,13 @@ import net.minecraft.client.renderer.GameRenderer;
 /*import net.minecraft.client.render.GameRenderer;
 *///?}
 
-//? if <1.21.5 {
+//? if <1.21.11 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Unique;
 *///?}
-//? if >=1.21 && <1.21.5 {
+//? if >=1.21 && <1.21.11 {
 /*import org.joml.Matrix4f;
-*///?}
-//? if >=1.21.4 && <1.21.5 {
-/*import com.mojang.blaze3d.ProjectionType;
 *///?}
 //? if <1.21 {
 /*import net.minecraft.client.render.FrustumData;
@@ -34,7 +31,7 @@ public class HighResGameRendererMixin {
     private void screencapper$afterFrame(CallbackInfo ci) {
         HighResRenderer.afterFrame();
     }
-    //?} else if >=1.21.5 {
+    //?} else if >=1.21.11 {
     /*@Inject(method = "render(Lnet/minecraft/client/DeltaTracker;Z)V", at = @At("RETURN"))
     private void screencapper$afterFrame(CallbackInfo ci) {
         HighResRenderer.afterFrame();
@@ -51,19 +48,14 @@ public class HighResGameRendererMixin {
     }
     *///?}
 
-    //? if >=1.21 && <1.21.5 {
+    //? if >=1.21 && <1.21.11 {
     /*@WrapOperation(method = "getProjectionMatrix", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix4f;perspective(FFFF)Lorg/joml/Matrix4f;", remap = false))
     private Matrix4f screencapper$tiledAspect(Matrix4f matrix, float fov, float aspect, float near, float far, Operation<Matrix4f> original) {
         return original.call(matrix, fov, screencapper$aspect(aspect), near, far);
     }
     *///?}
 
-    //? if >=1.21.4 && <1.21.5 {
-    /*@WrapOperation(method = {"renderLevel", "renderItemInHand"}, at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setProjectionMatrix(Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/ProjectionType;)V"))
-    private void screencapper$tile(Matrix4f projection, ProjectionType type, Operation<Void> original) {
-        original.call(HighResRenderer.applyTile(projection), type);
-    }
-    *///?} else if >=1.21 && <1.21.4 {
+    //? if >=1.21 && <1.21.11 {
     /*@WrapOperation(method = {"renderLevel", "renderItemInHand"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;resetProjectionMatrix(Lorg/joml/Matrix4f;)V"))
     private void screencapper$tile(GameRenderer renderer, Matrix4f projection, Operation<Void> original) {
         original.call(renderer, HighResRenderer.applyTile(projection));
@@ -94,7 +86,7 @@ public class HighResGameRendererMixin {
     }
     *///?}
 
-    //? if <1.21.5 {
+    //? if <1.21.11 {
     /*@Unique
     private static float screencapper$aspect(float aspect) {
         float tiled = HighResRenderer.getTiledAspect();

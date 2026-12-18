@@ -11,13 +11,13 @@ import kotlin.math.min
 //? if >=1.21 {
 import net.minecraft.client.CameraType
 //?}
-//? if >=1.21 && <1.21.5 {
+//? if >=1.21 && <1.21.11 {
 /*import com.mojang.blaze3d.systems.RenderSystem
 *///?}
-//? if <1.21.5 {
+//? if <1.21.11 {
 /*import dev.deftu.screencapper.MainThread
 *///?}
-//? if >=1.21.5 {
+//? if >=1.21.11 {
 import com.mojang.blaze3d.pipeline.RenderTarget
 import net.minecraft.client.DeltaTracker
 //?}
@@ -92,7 +92,7 @@ object PanoramaRenderer {
 
     @Suppress("UNUSED_PARAMETER")
     private fun bindMainTarget(bind: Boolean) {
-        //? if >=1.21 && <1.21.5 {
+        //? if >=1.21 && <1.21.11 {
         /*val target = Minecraft.getInstance().mainRenderTarget
         if (bind) target.bindWrite(true) else target.unbindWrite()
         *///?} else if <1.21 {
@@ -124,7 +124,7 @@ object PanoramaRenderer {
 
     @Suppress("UNUSED_PARAMETER")
     private fun renderFaces(request: Request, size: Int, view: View, partialTick: Float) {
-        //? if >=1.21.5 {
+        //? if >=1.21.11 {
         val minecraft = Minecraft.getInstance()
         val window = minecraft.window
         val target = mainTarget()
@@ -168,9 +168,9 @@ object PanoramaRenderer {
         *///?}
     }
 
-    //? if >=1.21.5 {
+    //? if >=1.21.11 {
     private fun canDownscale(): Boolean {
-        //? if >=1.21.8 {
+        //? if >=1.21.11 {
         return true
         //?} else {
         /*return false
@@ -246,7 +246,7 @@ object PanoramaRenderer {
     }
     //?}
 
-    //? if >=1.21 && <1.21.5 {
+    //? if >=1.21 && <1.21.11 {
     /*private fun handBack(request: Request): (Runnable) -> Unit {
         if (!request.urgent) return MainThread::run
         return { action -> RenderSystem.recordRenderCall { action.run() } }

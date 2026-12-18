@@ -13,7 +13,7 @@ import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.injection.At;
 import org.lwjgl.input.Keyboard;
 *///?}
-//? if >=1.21.9
+//? if >=1.21.11
 import net.minecraft.client.input.KeyEvent;
 
 //? if >=1.21 {
@@ -22,7 +22,7 @@ import net.minecraft.client.input.KeyEvent;
 /*@Mixin(Minecraft.class)
 *///?}
 public class KeyInputMixin {
-    //? if >=1.21.9 {
+    //? if >=1.21.11 {
     @WrapMethod(method = "keyPress")
     private void screencapper$blockKeys(long window, int action, KeyEvent event, Operation<Void> original) {
         if (!CaptureInput.onKey(event.key(), action)) original.call(window, action, event);

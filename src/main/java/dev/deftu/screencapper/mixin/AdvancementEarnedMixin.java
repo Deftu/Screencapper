@@ -85,7 +85,7 @@ public class AdvancementEarnedMixin {
     private static boolean screencapper$shown(ClientboundUpdateAdvancementsPacket packet) {
         //? if >=26.3 {
         return packet.showAdvancements();
-        //?} else if >=1.21.5 {
+        //?} else if >=1.21.11 {
         /*return packet.shouldShowAdvancements();
         *///?} else {
         /*return true;

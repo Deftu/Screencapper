@@ -29,7 +29,7 @@ public class ScreenOverlayMixin {
     private void screencapper$drawPreview(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         ScreenshotPreview.renderOverScreen(graphics);
     }
-    //?} else if >=1.21.10 {
+    //?} else if >=1.21.11 {
     /*@Inject(method = "renderWithTooltipAndSubtitles", at = @At("TAIL"))
     private void screencapper$drawPreview(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo ci) {
         ScreenshotPreview.renderOverScreen(graphics);

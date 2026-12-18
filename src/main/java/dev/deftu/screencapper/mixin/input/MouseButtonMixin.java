@@ -14,7 +14,7 @@ import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.injection.At;
 import org.lwjgl.input.Mouse;
 *///?}
-//? if >=1.21.9
+//? if >=1.21.11
 import net.minecraft.client.input.MouseButtonInfo;
 
 //? if >=1.21 {
@@ -23,7 +23,7 @@ import net.minecraft.client.input.MouseButtonInfo;
 /*@Mixin(Minecraft.class)
 *///?}
 public class MouseButtonMixin {
-    //? if >=1.21.9 {
+    //? if >=1.21.11 {
     @WrapMethod(method = "onButton")
     private void screencapper$clickWheel(long window, MouseButtonInfo info, int action, Operation<Void> original) {
         if (action == 0 || !screencapper$takeClick(info.button(), action)) original.call(window, info, action);

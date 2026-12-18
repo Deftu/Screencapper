@@ -38,7 +38,7 @@ internal object InputBridge {
     fun isKeyDown(key: Int): Boolean {
         //? if >=26.3 {
         return InputConstants.isKeyDown(key)
-        //?} else if >=1.21.9 {
+        //?} else if >=1.21.11 {
         /*return InputConstants.isKeyDown(minecraft.window, key)
         *///?} else if >=1.21 {
         /*return InputConstants.isKeyDown(minecraft.window.window, key)

@@ -37,12 +37,9 @@ object CaptureSource {
     //? if >=1.21 {
     @JvmStatic
     fun read(target: RenderTarget, downscale: Int, sink: Sink) {
-        //? if >=1.21.8 {
+        //? if >=1.21.11 {
         Screenshot.takeScreenshot(target, downscale) { image -> deliver(image, sink) }
-        //?} else if >=1.21.5 {
-        /*require(downscale == 1) { "Downscaled captures need 1.21.8 or newer" }
-        Screenshot.takeScreenshot(target) { image -> deliver(image, sink) }
-        *///?} else {
+        //?} else {
         /*require(downscale == 1) { "Downscaled captures need 1.21.8 or newer" }
         deliver(Screenshot.takeScreenshot(target), sink)
         *///?}

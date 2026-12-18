@@ -17,7 +17,7 @@ import net.minecraft.client.renderer.state.level.PlayerRenderState;
 //?} else if >=26.1 {
 /*import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.joml.Matrix4fc;
-*///?} else if >=1.21.6 {
+*///?} else if >=1.21.11 {
 /*import org.joml.Matrix4f;
 *///?} else if >=1.21 {
 /*import net.minecraft.client.Camera;
@@ -36,7 +36,7 @@ public class HideHandMixin {
     private boolean screencapper$hideHand(GameRenderer renderer, CameraRenderState cameraState, float partialTick, Matrix4fc modelViewMatrix) {
         return !HiddenLayers.hidesHand();
     }
-    *///?} else if >=1.21.6 {
+    *///?} else if >=1.21.11 {
     /*@WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(FZLorg/joml/Matrix4f;)V"))
     private boolean screencapper$hideHand(GameRenderer renderer, float partialTick, boolean sleeping, Matrix4f modelViewMatrix) {
         return !HiddenLayers.hidesHand();

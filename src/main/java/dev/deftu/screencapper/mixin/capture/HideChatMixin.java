@@ -21,7 +21,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?} else if >=1.21 {
 /*import net.minecraft.client.gui.GuiGraphics;
 *///?}
-//? if >=1.21 && <1.21.6 {
+//? if >=1.21 && <1.21.11 {
 /*import net.minecraft.client.gui.components.ChatComponent;
 *///?}
 
@@ -48,7 +48,7 @@ public class HideChatMixin {
     private boolean screencapper$hideChat(Gui gui, GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         return !HiddenLayers.hidesChat();
     }
-    *///?} else if >=1.21.6 {
+    *///?} else if >=1.21.11 {
     /*@WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderChat(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V"))
     private boolean screencapper$hideChat(Gui gui, GuiGraphics graphics, DeltaTracker deltaTracker) {
         return !HiddenLayers.hidesChat();

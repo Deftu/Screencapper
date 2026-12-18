@@ -15,7 +15,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
-//?} else if >=1.21.9 {
+//?} else if >=1.21.11 {
 /*import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.input.KeyEvent;
@@ -60,7 +60,7 @@ public class ScreenshotKeyMixin {
     private boolean screencapper$onScreenshotKey(File gameDirectory, RenderTarget target, Consumer<Component> callback, @Local(name = "event") KeyEvent event) {
         return !CaptureInput.onScreenshotKey(event.key());
     }
-    *///?} else if >=1.21.9 {
+    *///?} else if >=1.21.11 {
     /*@WrapWithCondition(method = "keyPress", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Screenshot;grab(Ljava/io/File;Lcom/mojang/blaze3d/pipeline/RenderTarget;Ljava/util/function/Consumer;)V"))
     private boolean screencapper$onScreenshotKey(File gameDirectory, RenderTarget target, Consumer<Component> callback, @Local(argsOnly = true) KeyEvent event) {
         return !CaptureInput.onScreenshotKey(event.key());

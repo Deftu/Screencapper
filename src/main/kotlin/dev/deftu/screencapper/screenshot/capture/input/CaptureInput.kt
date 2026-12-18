@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.screenshot.capture.input
 
@@ -26,10 +26,11 @@ import net.fabricmc.loader.api.FabricLoader
 import org.polyfrost.compose.host.controller.ControllerAction
 import org.polyfrost.compose.host.controller.ControllerContext
 import org.polyfrost.compose.host.controller.Controllers
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.RadialMenuItem
 import org.polyfrost.oneconfig.api.event.v1.EventManager
 import org.polyfrost.oneconfig.api.event.v1.events.FramebufferRenderEvent
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.RadialMenuItem
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.function.Supplier

@@ -12,21 +12,17 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 /*import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.entity.Entity;
 *///?}
-//? if >=1.21.9 {
+//? if >=1.21.11 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-//?} else if >=1.21.2 {
-/*import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.network.chat.Component;
-*///?} else if >=1.21 {
+//?} else if >=1.21 {
 /*import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 *///?}
 //? if >=26.1 {
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-//?} else if >=1.21.9 {
+//?} else if >=1.21.11 {
 /*import net.minecraft.client.renderer.state.CameraRenderState;
 *///?}
 
@@ -37,14 +33,9 @@ public class HideNametagsMixin {
     private boolean screencapper$hideNametag(EntityRenderer<?, ?> renderer, EntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
         return !HiddenLayers.hidesNametags();
     }
-    //?} else if >=1.21.9 {
+    //?} else if >=1.21.11 {
     /*@WrapWithCondition(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;submitNameTag(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V"))
     private boolean screencapper$hideNametag(EntityRenderer<?, ?> renderer, EntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        return !HiddenLayers.hidesNametags();
-    }
-    *///?} else if >=1.21.2 {
-    /*@WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;renderNameTag(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/network/chat/Component;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"))
-    private boolean screencapper$hideNametag(EntityRenderer<?, ?> renderer, EntityRenderState state, Component name, PoseStack poseStack, MultiBufferSource buffers, int light) {
         return !HiddenLayers.hidesNametags();
     }
     *///?} else if >=1.21 {

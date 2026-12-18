@@ -15,18 +15,13 @@ import net.minecraft.client.renderer.texture.CubemapTextureProvider
 import net.minecraft.client.renderer.texture.TextureContents
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection
 import net.minecraft.server.packs.resources.ResourceManager
-*///?} else if >=1.21.8 {
+*///?} else if >=1.21.11 {
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.renderer.texture.CubeMapTexture
 import net.minecraft.client.renderer.texture.TextureContents
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection
 import net.minecraft.server.packs.resources.ResourceManager
-//?} else if >=1.21.4 {
-/*import com.mojang.blaze3d.platform.NativeImage
-import net.minecraft.client.renderer.texture.SimpleTexture
-import net.minecraft.client.renderer.texture.TextureContents
-import net.minecraft.server.packs.resources.ResourceManager
-*///?} else if >=1.21 {
+//?} else if >=1.21 {
 /*import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.renderer.texture.SimpleTexture
 import net.minecraft.server.packs.resources.ResourceManager
@@ -97,11 +92,11 @@ object TitlePanorama {
         *///?}
     }
 
-    //? if <1.21.8 {
+    //? if <1.21.11 {
     /*private fun faceFile(dir: File, index: Int): File = File(dir, PanoramaLayout.fileName(index))
     *///?}
 
-    //? if >=1.21.4 {
+    //? if >=1.21.11 {
     private fun paint(image: NativeImage, argb: IntArray, size: Int, rows: Int = size) {
         for (y in 0 until rows) for (x in 0 until size) image.setPixel(x, y, argb[y * size + x] or OPAQUE)
     }
@@ -124,7 +119,7 @@ object TitlePanorama {
     }
     //?}
 
-    //? if >=1.21 && <1.21.8 {
+    //? if >=1.21 && <1.21.11 {
     /*private fun faceImages(faces: List<IntArray>, size: Int): List<NativeImage> {
         val images = ArrayList<NativeImage>(faces.size)
         try {
@@ -137,7 +132,7 @@ object TitlePanorama {
     }
     *///?}
 
-    //? if >=1.21.8 {
+    //? if >=1.21.11 {
     private val CUBE: Identifier = Identifier.withDefaultNamespace(BASE)
 
     private fun capturedCube(captured: List<IntArray>?, size: Int): NativeImage? =
@@ -201,7 +196,7 @@ object TitlePanorama {
             return folderContents(dir, image) { super.prepareState(resourceManager, identifier) }
         }
     }
-    *///?} else if >=1.21.8 {
+    *///?} else if >=1.21.11 {
     private fun override(dir: File, captured: List<IntArray>?, size: Int) {
         val image = capturedCube(captured, size)
         try {
@@ -223,38 +218,7 @@ object TitlePanorama {
             return folderContents(dir, image) { super.loadContents(resourceManager) }
         }
     }
-    //?} else if >=1.21.4 {
-    /*private val FACES: List<Identifier> = PanoramaLayout.FACES.map { Identifier.withDefaultNamespace("${BASE}_${it.index}.png") }
-
-    private fun override(dir: File, captured: List<IntArray>?, size: Int) {
-        val images = captured?.let { faceImages(it, size) }
-        val manager = Minecraft.getInstance().textureManager
-        try {
-            FACES.forEachIndexed { index, id -> manager.registerAndLoad(id, FolderFace(id, faceFile(dir, index), images?.get(index))) }
-        } catch (e: Throwable) {
-            images?.forEach(NativeImage::close)
-            throw e
-        }
-    }
-
-    private fun restore() {
-        val manager = Minecraft.getInstance().textureManager
-        FACES.forEach { id -> manager.registerAndLoad(id, SimpleTexture(id)) }
-    }
-
-    private class FolderFace(id: Identifier, private val file: File, private var captured: NativeImage?) : SimpleTexture(id) {
-        override fun loadContents(resourceManager: ResourceManager): TextureContents {
-            val image = captured
-            captured = null
-            if (image != null) return TextureContents(image, null)
-            return runCatching { TextureContents(file.inputStream().use(NativeImage::read), null) }.getOrElse {
-                Screencapper.LOGGER.warn("Couldn't load the title panorama face {}, using vanilla's", file.name, it)
-                state.missed()
-                super.loadContents(resourceManager)
-            }
-        }
-    }
-    *///?} else if >=1.21 {
+    //?} else if >=1.21 {
     /*private val FACES: List<Identifier> = PanoramaLayout.FACES.map { Identifier.withDefaultNamespace("${BASE}_${it.index}.png") }
 
     private fun override(dir: File, captured: List<IntArray>?, size: Int) {
