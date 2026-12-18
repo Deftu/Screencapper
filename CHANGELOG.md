@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.0] - 2026-12-18
+
+### Changed
+
+- Now needs OneConfig 1.12.1 or newer.
+- Uploaders now show as one connected list. Click a row to edit it, and use the star to pick the default.
+- Add uploader shows every option on one screen, grouped into built in, services and advanced.
+- The 26.4 build now targets 26.4.1.
+
+### Removed
+
+- Dropped support for Minecraft 1.21.4 to 1.21.10.
+
 ## [2.5.0] - 2026-12-17
 
 ### Added
