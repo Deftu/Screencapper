@@ -3,10 +3,12 @@
 package dev.deftu.screencapper.gui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -17,6 +19,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import dev.deftu.screencapper.Screencapper
 import dev.deftu.screencapper.ScreenshotActions
 import dev.deftu.screencapper.config.ScreencapperConfig
@@ -29,8 +35,10 @@ import org.polyfrost.design.ui.ExperimentalDesignUiApi
 import org.polyfrost.design.ui.components.Badge
 import org.polyfrost.design.ui.components.BadgeTone
 import org.polyfrost.design.ui.components.ConfirmDialog
+import org.polyfrost.design.ui.components.ControlDefaults
 import org.polyfrost.design.ui.components.ControlSize
-import org.polyfrost.design.ui.components.ControlStyle
+import org.polyfrost.design.ui.components.Divider
+import org.polyfrost.design.ui.components.Icon
 import org.polyfrost.design.ui.components.IconButton
 import org.polyfrost.design.ui.components.MenuAction
 import org.polyfrost.design.ui.components.MenuEntry
@@ -40,6 +48,7 @@ import org.polyfrost.design.ui.components.SurfaceKind
 import org.polyfrost.design.ui.components.Text
 import org.polyfrost.design.ui.components.TextButton
 import org.polyfrost.design.ui.components.contextMenu
+import org.polyfrost.design.ui.components.control
 import org.polyfrost.design.ui.components.themedSurface
 import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.config.v1.Property
@@ -84,10 +93,16 @@ fun UploaderListEditor(prop: Property<*>) {
         if (defaultId == profile.id) makeDefault(UploaderProfile.IMGUR_ID)
     }
 
-    val spacing = PolyTheme.current.spacing
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.s)) {
-        for (profile in profiles) {
+    val shape = PolyTheme.current.shapes.medium
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .themedSurface(SurfaceKind.Field, shape = shape)
+            .clip(shape),
+    ) {
+        profiles.forEachIndexed { index, profile ->
             key(profile.id) {
+                if (index > 0) RowDivider()
                 UploaderRow(
                     profile = profile,
                     isDefault = profile.id == defaultId,
@@ -98,9 +113,8 @@ fun UploaderListEditor(prop: Property<*>) {
                 )
             }
         }
-        Row(Modifier.padding(top = spacing.xs), verticalAlignment = Alignment.CenterVertically) {
-            TextButton("Add uploader", "plus", { adding = true }, style = ControlStyle.Primary)
-        }
+        RowDivider()
+        AddUploaderRow { adding = true }
     }
 
     if (adding) {
@@ -168,6 +182,11 @@ private fun importSxcu(add: (UploaderProfile) -> Unit) {
 }
 
 @Composable
+private fun RowDivider() {
+    Divider(Modifier.padding(horizontal = PolyTheme.current.spacing.m))
+}
+
+@Composable
 private fun UploaderRow(
     profile: UploaderProfile,
     isDefault: Boolean,
@@ -178,6 +197,7 @@ private fun UploaderRow(
 ) {
     val theme = PolyTheme.current
     val spacing = theme.spacing
+    val name = profile.name.ifBlank { "Unnamed uploader" }
     val menu: List<MenuEntry> = listOfNotNull(
         MenuAction("Make default", onDefault, icon = "star", enabled = !isDefault),
         MenuAction("Edit", onEdit, icon = "text-input"),
@@ -188,9 +208,9 @@ private fun UploaderRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .themedSurface(SurfaceKind.Field, selected = isDefault)
             .contextMenu { menu }
-            .padding(spacing.s),
+            .control(name, onEdit, focusRing = false)
+            .padding(horizontal = spacing.m, vertical = spacing.s),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(spacing.m),
     ) {
@@ -199,14 +219,33 @@ private fun UploaderRow(
             if (isDefault) "Default uploader" else "Make default",
             onDefault,
             size = ControlSize.Compact,
-            selected = isDefault,
+            tint = if (isDefault) theme.favoriteColor else Color.Unspecified,
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
-            Text(profile.name.ifBlank { "Unnamed uploader" }, Modifier, theme.textColor, PolyTheme.typography.label)
-            Text("${UploaderDisplay.kind(profile)} · ${UploaderDisplay.host(profile)}", Modifier, theme.textColorSecondary, PolyTheme.typography.small)
+            Text(name, Modifier, theme.textColor, PolyTheme.typography.label, 1, TextOverflow.Ellipsis)
+            Text("${UploaderDisplay.kind(profile)} · ${UploaderDisplay.host(profile)}", Modifier, theme.textColorSecondary, PolyTheme.typography.small, 1, TextOverflow.Ellipsis)
         }
         if (UploaderSecrets.lockedFields(profile).isNotEmpty()) Badge("Re-enter secrets", tone = BadgeTone.Warning, icon = "alert-circle")
         TextButton("Edit", onEdit, size = ControlSize.Compact)
-        MoreButton(menu, contentDescription = "More for ${profile.name}")
+        MoreButton(menu, contentDescription = "More for $name")
+    }
+}
+
+@Composable
+private fun AddUploaderRow(onClick: () -> Unit) {
+    val theme = PolyTheme.current
+    val spacing = theme.spacing
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .control("Add uploader", onClick, focusRing = false)
+            .padding(horizontal = spacing.m, vertical = spacing.s),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing.m),
+    ) {
+        Box(Modifier.size(ControlDefaults.metrics(ControlSize.Compact).height), contentAlignment = Alignment.Center) {
+            Icon("plus", null, Modifier.size(16.dp), theme.accentTextColor)
+        }
+        Text("Add uploader", Modifier.weight(1f), theme.accentTextColor, PolyTheme.typography.label, 1)
     }
 }
