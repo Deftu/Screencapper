@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui
 
@@ -9,10 +9,11 @@ import dev.deftu.screencapper.screenshot.SharedUploads
 import dev.deftu.screencapper.screenshot.UploadHistory
 import dev.deftu.screencapper.screenshot.UploadRecord
 import dev.deftu.screencapper.upload.Uploaders
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.Confirm
+import org.polyfrost.design.ui.components.ControlSize
+import org.polyfrost.design.ui.components.IconButton
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.Confirm
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlSize
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButton
 
 @Composable
 fun RemoteDeleteButton(screenshot: Screenshot, record: UploadRecord) {

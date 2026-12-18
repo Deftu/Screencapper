@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui
 
@@ -23,17 +23,18 @@ import dev.deftu.screencapper.upload.DeletionRequest
 import dev.deftu.screencapper.upload.DiscordMessage
 import dev.deftu.screencapper.upload.UploaderProfile
 import dev.deftu.screencapper.upload.Uploaders
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.Chip
+import org.polyfrost.design.ui.components.ControlStyle
+import org.polyfrost.design.ui.components.DialogTitle
+import org.polyfrost.design.ui.components.LabeledField
+import org.polyfrost.design.ui.components.ModalDialog
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.TextButton
+import org.polyfrost.design.ui.components.TextField
+import org.polyfrost.design.ui.components.ToggleRow
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.Chip
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.DialogTitle
-import org.polyfrost.oneconfig.api.ui.v1.components.LabeledField
-import org.polyfrost.oneconfig.api.ui.v1.components.ModalDialog
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
-import org.polyfrost.oneconfig.api.ui.v1.components.TextField
-import org.polyfrost.oneconfig.api.ui.v1.components.ToggleRow
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 
 @Composable
 internal fun UploaderEditDialog(profile: UploaderProfile, onSave: (UploaderProfile) -> Unit, onDismiss: () -> Unit) {
@@ -45,7 +46,7 @@ internal fun UploaderEditDialog(profile: UploaderProfile, onSave: (UploaderProfi
         entry.content(profile, onSave, onDismiss)
         return
     }
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     val discord = remember(profile.id) { UploaderDisplay.isDiscord(profile) }
     val immich = remember(profile.id) { ImmichKey.isImmich(profile) }
@@ -97,14 +98,14 @@ internal fun UploaderEditDialog(profile: UploaderProfile, onSave: (UploaderProfi
             AdvancedFields(draft, showKeepMetadata = !discord) { draft = it }
         }
 
-        if (problem != null) Text(problem, Modifier, theme.error, OneConfigTheme.typography.small)
+        if (problem != null) Text(problem, Modifier, theme.error, PolyTheme.typography.small)
         SecretsNote()
     }
 }
 
 @Composable
 private fun AdvancedFields(profile: UploaderProfile, showKeepMetadata: Boolean, onChange: (UploaderProfile) -> Unit) {
-    val spacing = OneConfigTheme.current.spacing
+    val spacing = PolyTheme.current.spacing
     Row(horizontalArrangement = Arrangement.spacedBy(spacing.xxl)) {
         LabeledField("Method") {
             Row(horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
@@ -154,7 +155,7 @@ private fun AdvancedFields(profile: UploaderProfile, showKeepMetadata: Boolean, 
 
 @Composable
 private fun DeletionFields(deletion: DeletionRequest, onChange: (DeletionRequest) -> Unit) {
-    val spacing = OneConfigTheme.current.spacing
+    val spacing = PolyTheme.current.spacing
     LabeledField("Delete uploads") {
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
             for (kind in DeletionKind.entries) Chip(kind.displayName, deletion.kind == kind, { onChange(deletion.copy(kind = kind)) })

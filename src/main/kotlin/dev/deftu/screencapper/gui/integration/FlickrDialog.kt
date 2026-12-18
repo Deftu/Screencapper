@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui.integration
 
@@ -31,19 +31,20 @@ import dev.deftu.screencapper.upload.integration.LoopbackReceiver
 import dev.deftu.screencapper.upload.integration.flickr.FlickrAccount
 import dev.deftu.screencapper.upload.integration.flickr.FlickrSettings
 import dev.deftu.screencapper.upload.integration.flickr.FlickrSignIn
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.Chip
+import org.polyfrost.design.ui.components.ControlStyle
+import org.polyfrost.design.ui.components.DialogTitle
+import org.polyfrost.design.ui.components.LabeledField
+import org.polyfrost.design.ui.components.LinkText
+import org.polyfrost.design.ui.components.ModalDialog
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.TextButton
+import org.polyfrost.design.ui.components.TextField
+import org.polyfrost.design.ui.components.ToggleRow
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.platform.v1.DesktopHelper
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.Chip
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.DialogTitle
-import org.polyfrost.oneconfig.api.ui.v1.components.LabeledField
-import org.polyfrost.oneconfig.api.ui.v1.components.LinkText
-import org.polyfrost.oneconfig.api.ui.v1.components.ModalDialog
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
-import org.polyfrost.oneconfig.api.ui.v1.components.TextField
-import org.polyfrost.oneconfig.api.ui.v1.components.ToggleRow
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 import org.polyfrost.oneconfig.utils.v1.Multithreading
 import java.net.URI
 import java.util.concurrent.CancellationException
@@ -64,7 +65,7 @@ private sealed interface SignInState {
 
 @Composable
 private fun FlickrDialog(existing: UploaderProfile?, onSave: (UploaderProfile) -> Unit, onDismiss: () -> Unit) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     val key = existing?.id
     var settings by remember(key) {
@@ -158,22 +159,22 @@ private fun FlickrDialog(existing: UploaderProfile?, onSave: (UploaderProfile) -
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.l)) {
             when {
                 state == SignInState.Waiting -> {
-                    Text("Waiting for you to allow access in your browser...", Modifier.weight(1f), theme.textColorSecondary, OneConfigTheme.typography.small)
+                    Text("Waiting for you to allow access in your browser...", Modifier.weight(1f), theme.textColorSecondary, PolyTheme.typography.small)
                     TextButton("Cancel sign-in", { cancelSignIn() })
                 }
 
                 signedIn -> {
-                    Text("Signed in as ${settings[FlickrSettings.USERNAME].ifBlank { settings[FlickrSettings.USER_NSID] }}", Modifier.weight(1f), theme.textColor, OneConfigTheme.typography.label)
+                    Text("Signed in as ${settings[FlickrSettings.USERNAME].ifBlank { settings[FlickrSettings.USER_NSID] }}", Modifier.weight(1f), theme.textColor, PolyTheme.typography.label)
                     TextButton("Sign in again", { signIn() }, enabled = hasKeys)
                 }
 
                 else -> {
-                    Text(if (hasKeys) "Not signed in yet." else "Enter the key and secret first.", Modifier.weight(1f), theme.textColorSecondary, OneConfigTheme.typography.small)
+                    Text(if (hasKeys) "Not signed in yet." else "Enter the key and secret first.", Modifier.weight(1f), theme.textColorSecondary, PolyTheme.typography.small)
                     TextButton("Sign in", "external-link", { signIn() }, style = ControlStyle.Primary, enabled = hasKeys)
                 }
             }
         }
-        (state as? SignInState.Failed)?.let { Text(it.message, Modifier, theme.error, OneConfigTheme.typography.small) }
+        (state as? SignInState.Failed)?.let { Text(it.message, Modifier, theme.error, PolyTheme.typography.small) }
 
         val public = FlickrSettings.isPublic(settings)
         LabeledField("Who can see uploads") {
@@ -215,10 +216,10 @@ private fun FlickrDialog(existing: UploaderProfile?, onSave: (UploaderProfile) -
 
 @Composable
 private fun Step(number: Int, text: String) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     Row(horizontalArrangement = Arrangement.spacedBy(theme.spacing.s)) {
-        Text("$number.", Modifier, theme.textColorSecondary, OneConfigTheme.typography.small)
-        Text(text, Modifier.weight(1f), theme.textColor, OneConfigTheme.typography.small)
+        Text("$number.", Modifier, theme.textColorSecondary, PolyTheme.typography.small)
+        Text(text, Modifier.weight(1f), theme.textColor, PolyTheme.typography.small)
     }
 }
 

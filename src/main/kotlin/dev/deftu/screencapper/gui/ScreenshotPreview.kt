@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui
 
@@ -56,16 +56,17 @@ import org.polyfrost.compose.minecraft.hud.HudInput
 import org.polyfrost.compose.minecraft.hud.HudLayer
 import org.polyfrost.compose.minecraft.platform.McWindow
 import org.polyfrost.compose.render.PolyBitmap
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.ControlSize
+import org.polyfrost.design.ui.components.IconButton
+import org.polyfrost.design.ui.components.IconButtonStyle
+import org.polyfrost.design.ui.components.MediaTile
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.platform.v1.Platform
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.OneConfigPrefs
 import org.polyfrost.oneconfig.api.ui.v1.OneConfigUI
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlSize
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButton
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButtonStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.MediaTile
 import org.polyfrost.oneconfig.api.ui.v1.platform.OneConfigComposeOptions
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 import org.polyfrost.oneconfig.utils.v1.Multithreading
 import java.awt.image.BufferedImage
 import java.io.File

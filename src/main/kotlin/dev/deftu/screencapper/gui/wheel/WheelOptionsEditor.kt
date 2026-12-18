@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui.wheel
 
@@ -26,24 +26,25 @@ import dev.deftu.screencapper.screenshot.capture.CaptureKind
 import dev.deftu.screencapper.screenshot.capture.compression.CompressionChoice
 import dev.deftu.screencapper.screenshot.panorama.PanoramaLayout
 import kotlinx.coroutines.delay
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.Chip
+import org.polyfrost.design.ui.components.ControlSize
+import org.polyfrost.design.ui.components.ControlStyle
+import org.polyfrost.design.ui.components.Icon
+import org.polyfrost.design.ui.components.IconButton
+import org.polyfrost.design.ui.components.LabeledField
+import org.polyfrost.design.ui.components.MenuAction
+import org.polyfrost.design.ui.components.MenuSeparator
+import org.polyfrost.design.ui.components.SurfaceKind
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.TextButton
+import org.polyfrost.design.ui.components.TextField
+import org.polyfrost.design.ui.components.ToggleRow
+import org.polyfrost.design.ui.components.contextMenu
+import org.polyfrost.design.ui.components.themedSurface
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.Chip
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlSize
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.Icon
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButton
-import org.polyfrost.oneconfig.api.ui.v1.components.LabeledField
-import org.polyfrost.oneconfig.api.ui.v1.components.MenuAction
-import org.polyfrost.oneconfig.api.ui.v1.components.MenuSeparator
-import org.polyfrost.oneconfig.api.ui.v1.components.SurfaceKind
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
-import org.polyfrost.oneconfig.api.ui.v1.components.TextField
-import org.polyfrost.oneconfig.api.ui.v1.components.ToggleRow
-import org.polyfrost.oneconfig.api.ui.v1.components.contextMenu
-import org.polyfrost.oneconfig.api.ui.v1.components.themedSurface
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 
 private fun storedOptions(): List<WheelOption> = WheelOptions.decode(ScreencapperConfig.wheelOptions)
 
@@ -80,7 +81,7 @@ fun WheelOptionsEditor(prop: Property<*>) {
         options = storedOptions()
     }
 
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     val customWidth = ScreencapperConfig.highResWidth.toInt()
     val customHeight = ScreencapperConfig.highResHeight.toInt()
@@ -117,7 +118,7 @@ fun WheelOptionsEditor(prop: Property<*>) {
                 "${options.size} of ${WheelOptions.MAX_OPTIONS} slots, at least ${WheelOptions.MIN_OPTIONS}",
                 Modifier,
                 theme.textColorSecondary,
-                OneConfigTheme.typography.small,
+                PolyTheme.typography.small,
             )
         }
     }
@@ -136,7 +137,7 @@ private fun OptionCard(
     onRemove: () -> Unit,
     onChange: (WheelOption) -> Unit,
 ) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     val first = position == 0
     val last = position == count - 1
@@ -157,11 +158,11 @@ private fun OptionCard(
             .padding(horizontal = spacing.l, vertical = spacing.m),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.m)) {
-            Text("${position + 1}", Modifier.width(14.dp), theme.textColorSecondary, OneConfigTheme.typography.label)
+            Text("${position + 1}", Modifier.width(14.dp), theme.textColorSecondary, PolyTheme.typography.label)
             Icon(option.icon, null, Modifier.size(18.dp), theme.textColor)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
-                Text(option.label.ifBlank { option.shot.kind.label }, Modifier, theme.textColor, OneConfigTheme.typography.label)
-                Text("${option.shot.kind.label} · $detail", Modifier, theme.textColorSecondary, OneConfigTheme.typography.small)
+                Text(option.label.ifBlank { option.shot.kind.label }, Modifier, theme.textColor, PolyTheme.typography.label)
+                Text("${option.shot.kind.label} · $detail", Modifier, theme.textColorSecondary, PolyTheme.typography.small)
             }
             IconButton("up", "Move up", { onMove(-1) }, enabled = !first, size = ControlSize.Compact)
             IconButton("down", "Move down", { onMove(1) }, enabled = !last, size = ControlSize.Compact)
@@ -178,7 +179,7 @@ private fun OptionCard(
 
 @Composable
 private fun OptionForm(option: WheelOption, onChange: (WheelOption) -> Unit) {
-    val spacing = OneConfigTheme.current.spacing
+    val spacing = PolyTheme.current.spacing
     Column(Modifier.fillMaxWidth().padding(start = 28.dp, bottom = spacing.xs), verticalArrangement = Arrangement.spacedBy(spacing.l)) {
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.l)) {
             LabeledField("Label", Modifier.width(220.dp)) {
@@ -222,7 +223,7 @@ private fun OptionForm(option: WheelOption, onChange: (WheelOption) -> Unit) {
 
 @Composable
 private fun ShotFields(option: WheelOption, onChange: (WheelOption) -> Unit) {
-    val spacing = OneConfigTheme.current.spacing
+    val spacing = PolyTheme.current.spacing
     when (val shot = option.shot) {
         is WheelShot.HighRes -> Column(verticalArrangement = Arrangement.spacedBy(spacing.l)) {
             ToggleRow(

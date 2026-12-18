@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui.integration
 
@@ -33,17 +33,18 @@ import dev.deftu.screencapper.upload.integration.nextcloud.NextcloudPaths
 import dev.deftu.screencapper.upload.integration.nextcloud.NextcloudReplies
 import dev.deftu.screencapper.upload.integration.nextcloud.NextcloudSignIn
 import dev.deftu.screencapper.upload.integration.nextcloud.NextcloudUser
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.Chip
+import org.polyfrost.design.ui.components.ControlStyle
+import org.polyfrost.design.ui.components.DialogTitle
+import org.polyfrost.design.ui.components.LabeledField
+import org.polyfrost.design.ui.components.ModalDialog
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.TextButton
+import org.polyfrost.design.ui.components.TextField
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.platform.v1.DesktopHelper
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.Chip
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.DialogTitle
-import org.polyfrost.oneconfig.api.ui.v1.components.LabeledField
-import org.polyfrost.oneconfig.api.ui.v1.components.ModalDialog
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
-import org.polyfrost.oneconfig.api.ui.v1.components.TextField
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 import org.polyfrost.oneconfig.utils.v1.Multithreading
 import java.io.IOException
 import java.net.URI
@@ -98,7 +99,7 @@ private fun connectedUser(check: ConnectionCheck): NextcloudUser = when (check) 
 
 @Composable
 private fun NextcloudDialog(existing: UploaderProfile?, onSave: (UploaderProfile) -> Unit, onDismiss: () -> Unit) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     val initial = remember(existing?.id) { existing?.integration?.let { NextcloudConfig.from(it) } }
     var server by remember(existing?.id) { mutableStateOf(initial?.server.orEmpty()) }
@@ -282,7 +283,7 @@ private fun NextcloudDialog(existing: UploaderProfile?, onSave: (UploaderProfile
         Hint(if (link == NextcloudLink.PUBLIC) "Anyone with the link can see the screenshot." else "Only saves the screenshot to your Nextcloud.")
 
         val problem = serverProblem?.takeIf { it.isNotEmpty() } ?: folderProblem
-        if (problem != null) Text(problem, Modifier, theme.error, OneConfigTheme.typography.small)
+        if (problem != null) Text(problem, Modifier, theme.error, PolyTheme.typography.small)
         SecretsNote()
     }
 }

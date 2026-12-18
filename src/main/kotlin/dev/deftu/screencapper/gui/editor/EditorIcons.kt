@@ -1,7 +1,10 @@
+@file:OptIn(ExperimentalDesignUiApi::class)
+
 package dev.deftu.screencapper.gui.editor
 
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 
 internal object EditorIcons {
     private const val ROOT = "/assets/screencapper/icons"
@@ -16,6 +19,6 @@ internal object EditorIcons {
 
     @OptIn(ExperimentalOneConfigUiApi::class)
     fun register() {
-        OneConfigTheme.registerPixelIcons(NAMES.associate { path(it) to "$ROOT/pixel/$it.svg" })
+        PolyTheme.registerPixelIcons(NAMES.associate { path(it) to "$ROOT/pixel/$it.svg" })
     }
 }

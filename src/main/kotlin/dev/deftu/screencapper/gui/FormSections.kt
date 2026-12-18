@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui
 
@@ -17,13 +17,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.a11y.Motion
+import org.polyfrost.design.ui.components.Icon
+import org.polyfrost.design.ui.components.SectionHeader
+import org.polyfrost.design.ui.components.SectionHeaderDefaults
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.a11y.Motion
-import org.polyfrost.oneconfig.api.ui.v1.components.Icon
-import org.polyfrost.oneconfig.api.ui.v1.components.SectionHeader
-import org.polyfrost.oneconfig.api.ui.v1.components.SectionHeaderDefaults
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 
 @Composable
 internal fun CollapsibleSection(
@@ -32,7 +33,7 @@ internal fun CollapsibleSection(
     onToggle: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     Column(Modifier.fillMaxWidth()) {
         SectionHeader(
             title,
@@ -58,10 +59,10 @@ internal fun CollapsibleSection(
 
 @Composable
 internal fun Hint(text: String, icon: String? = null, color: Color = Color.Unspecified) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val tint = if (color == Color.Unspecified) theme.textColorSecondary else color
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(theme.spacing.s)) {
         if (icon != null) Icon(icon, null, Modifier.size(12.dp), tint)
-        Text(text, Modifier, tint, OneConfigTheme.typography.caption)
+        Text(text, Modifier, tint, PolyTheme.typography.caption)
     }
 }

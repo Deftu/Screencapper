@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui
 
@@ -20,12 +20,13 @@ import dev.deftu.screencapper.upload.SecretCipher
 import dev.deftu.screencapper.upload.SecretFields
 import dev.deftu.screencapper.upload.UploaderProfile
 import dev.deftu.screencapper.upload.UploaderSecrets
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.ControlSize
+import org.polyfrost.design.ui.components.IconButton
+import org.polyfrost.design.ui.components.TextButton
+import org.polyfrost.design.ui.components.TextField
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlSize
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButton
-import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
-import org.polyfrost.oneconfig.api.ui.v1.components.TextField
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 
 internal const val REENTER_SECRET = "Re-enter this secret"
 
@@ -68,7 +69,7 @@ internal fun SecretKeyValueList(
     addLabel: String,
     onChange: (List<Pair<String, String>>) -> Unit,
 ) {
-    val spacing = OneConfigTheme.current.spacing
+    val spacing = PolyTheme.current.spacing
     Column(verticalArrangement = Arrangement.spacedBy(spacing.s)) {
         pairs.forEachIndexed { index, (key, value) ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
@@ -90,7 +91,7 @@ internal fun SecretKeyValueList(
 internal fun LockedSecretsWarning(profile: UploaderProfile) {
     val locked = UploaderSecrets.lockedFields(profile)
     if (locked.isEmpty()) return
-    Hint("Re-enter ${locked.joinToString(", ")}. Saved secrets can't be read here, so uploads fail until you do.", "alert-circle", OneConfigTheme.current.error)
+    Hint("Re-enter ${locked.joinToString(", ")}. Saved secrets can't be read here, so uploads fail until you do.", "alert-circle", PolyTheme.current.error)
 }
 
 @Composable

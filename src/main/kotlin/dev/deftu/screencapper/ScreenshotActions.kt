@@ -89,7 +89,7 @@ object ScreenshotActions {
         val progress = try {
             ScreenshotLibrary.changed()
             ChatCards.uploading(screenshot, uploader)
-            Notifications.send("Uploading", "Sending ${screenshot.name} to $service.", NotificationType.PROGRESS, duration = -1f)
+            Notifications.send("Uploading", "Sending ${screenshot.name} to $service.", NotificationType.PROGRESS, persistent = true)
         } catch (e: Throwable) {
             uploading.remove(screenshot.id)
             throw e

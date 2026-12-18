@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui
 
@@ -47,19 +47,20 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import dev.deftu.screencapper.screenshot.Screenshot
 import org.polyfrost.compose.host.controller.ControllerAxes
 import org.polyfrost.compose.host.controller.controllerArrows
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.a11y.Motion
+import org.polyfrost.design.ui.a11y.notFocusable
+import org.polyfrost.design.ui.components.Badge
+import org.polyfrost.design.ui.components.ControlSize
+import org.polyfrost.design.ui.components.EscapeCloses
+import org.polyfrost.design.ui.components.IconButton
+import org.polyfrost.design.ui.components.IconButtonStyle
+import org.polyfrost.design.ui.components.ProvideThemeVariant
+import org.polyfrost.design.ui.components.SurfaceKind
+import org.polyfrost.design.ui.components.rememberImageBitmap
+import org.polyfrost.design.ui.components.themedSurface
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.a11y.Motion
-import org.polyfrost.oneconfig.api.ui.v1.a11y.notFocusable
-import org.polyfrost.oneconfig.api.ui.v1.components.Badge
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlSize
-import org.polyfrost.oneconfig.api.ui.v1.components.EscapeCloses
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButton
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButtonStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.ProvideThemeVariant
-import org.polyfrost.oneconfig.api.ui.v1.components.SurfaceKind
-import org.polyfrost.oneconfig.api.ui.v1.components.rememberImageBitmap
-import org.polyfrost.oneconfig.api.ui.v1.components.themedSurface
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 
 private const val FULLSCREEN_WIDTH = 2560
 private const val BACKDROP_ALPHA = 0.9f
@@ -89,7 +90,7 @@ internal fun FullscreenViewer(screenshot: Screenshot, list: List<Screenshot>, on
     Popup(WindowOrigin, null, PopupProperties(focusable = true, clippingEnabled = false)) {
         FocusOnResume(focus)
         ProvideThemeVariant(dark = true) {
-            val theme = OneConfigTheme.current
+            val theme = PolyTheme.current
             val spacing = theme.spacing
             Box(
                 Modifier

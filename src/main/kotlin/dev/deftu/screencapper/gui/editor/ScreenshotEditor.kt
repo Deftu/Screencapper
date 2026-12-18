@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui.editor
 
@@ -105,30 +105,31 @@ import org.polyfrost.compose.host.controller.ControllerButton
 import org.polyfrost.compose.host.controller.Controllers
 import org.polyfrost.compose.host.controller.controllerAction
 import org.polyfrost.compose.host.controller.controllerPan
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.Chip
+import org.polyfrost.design.ui.components.ColorPickerPopup
+import org.polyfrost.design.ui.components.Confirm
+import org.polyfrost.design.ui.components.ControlSize
+import org.polyfrost.design.ui.components.ControlStyle
+import org.polyfrost.design.ui.components.EmptyState
+import org.polyfrost.design.ui.components.EscapeCloses
+import org.polyfrost.design.ui.components.Icon
+import org.polyfrost.design.ui.components.IconButton
+import org.polyfrost.design.ui.components.PanelHeader
+import org.polyfrost.design.ui.components.Placement
+import org.polyfrost.design.ui.components.Select
+import org.polyfrost.design.ui.components.SplitButton
+import org.polyfrost.design.ui.components.SurfaceKind
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.TextButton
+import org.polyfrost.design.ui.components.TextField
+import org.polyfrost.design.ui.components.controllerShortcut
+import org.polyfrost.design.ui.components.rememberColorPickerModel
+import org.polyfrost.design.ui.components.themedSurface
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.Chip
-import org.polyfrost.oneconfig.api.ui.v1.components.ColorPickerPopup
-import org.polyfrost.oneconfig.api.ui.v1.components.Confirm
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlSize
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.EmptyState
-import org.polyfrost.oneconfig.api.ui.v1.components.EscapeCloses
-import org.polyfrost.oneconfig.api.ui.v1.components.Icon
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButton
-import org.polyfrost.oneconfig.api.ui.v1.components.PanelHeader
-import org.polyfrost.oneconfig.api.ui.v1.components.Placement
-import org.polyfrost.oneconfig.api.ui.v1.components.Select
-import org.polyfrost.oneconfig.api.ui.v1.components.SplitButton
-import org.polyfrost.oneconfig.api.ui.v1.components.SurfaceKind
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
-import org.polyfrost.oneconfig.api.ui.v1.components.TextField
-import org.polyfrost.oneconfig.api.ui.v1.components.controllerShortcut
-import org.polyfrost.oneconfig.api.ui.v1.components.rememberColorPickerModel
-import org.polyfrost.oneconfig.api.ui.v1.components.themedSurface
 import org.polyfrost.oneconfig.api.ui.v1.page.PageText
 import org.polyfrost.oneconfig.api.ui.v1.page.resolve
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 import org.polyfrost.oneconfig.utils.v1.Multithreading
 import kotlin.math.floor
 
@@ -198,7 +199,7 @@ private enum class SourceLoad { LOADING, FAILED, READY }
 
 @Composable
 internal fun ScreenshotEditor(screenshot: Screenshot, onClose: () -> Unit, onSaved: (Screenshot) -> Unit) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     val state = remember(screenshot.id) { EditorState() }
     var load by remember(screenshot.id) { mutableStateOf(SourceLoad.LOADING) }
@@ -359,7 +360,7 @@ internal fun ScreenshotEditor(screenshot: Screenshot, onClose: () -> Unit, onSav
 
 @Composable
 private fun ToolRow(state: EditorState) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     Row(Modifier.fillMaxWidth().height(ROW_HEIGHT), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(theme.spacing.m)) {
         for (option in EditTool.entries) {
             Chip(option.label, state.tool == option, { state.select(option) }, icon = option.iconPath)
@@ -369,7 +370,7 @@ private fun ToolRow(state: EditorState) {
 
 @Composable
 private fun OptionsRow(state: EditorState, focus: FocusRequester, onDone: () -> Unit) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     val draft = state.draft
     LaunchedEffect(draft?.id) { if (draft != null) runCatching { focus.requestFocus() } }
@@ -409,7 +410,7 @@ private fun OptionsRow(state: EditorState, focus: FocusRequester, onDone: () -> 
         }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(spacing.s, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
             Icon(if (result != null) "check-circle" else "info", null, Modifier.size(HINT_ICON.dp), theme.textColorSecondary)
-            Text(if (result != null) "Saved ${result.name} next to the original." else state.hint, Modifier, theme.textColorSecondary, OneConfigTheme.typography.caption, 1, TextOverflow.Ellipsis)
+            Text(if (result != null) "Saved ${result.name} next to the original." else state.hint, Modifier, theme.textColorSecondary, PolyTheme.typography.caption, 1, TextOverflow.Ellipsis)
         }
     }
 }
@@ -489,7 +490,7 @@ private fun ShapePicker(state: EditorState, current: ShapeKind) {
 
 @Composable
 private fun IconGroup(content: @Composable () -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(OneConfigTheme.current.spacing.xxs), verticalAlignment = Alignment.CenterVertically) { content() }
+    Row(horizontalArrangement = Arrangement.spacedBy(PolyTheme.current.spacing.xxs), verticalAlignment = Alignment.CenterVertically) { content() }
 }
 
 @Composable
@@ -547,9 +548,9 @@ private fun SizeChips(state: EditorState) {
 
 @Composable
 private fun Colours(state: EditorState) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val current = state.selectedItem?.takeUnless { it is Layer }?.color ?: state.color
-    val swatches = listOf("Theme colour" to OneConfigTheme.accent.toArgb()) + PALETTE + listOfNotNull(state.custom?.let { "Your colour" to it })
+    val swatches = listOf("Theme colour" to PolyTheme.accent.toArgb()) + PALETTE + listOfNotNull(state.custom?.let { "Your colour" to it })
     ColourButton("Colour", current, state::pickCustom)
     Row(horizontalArrangement = Arrangement.spacedBy(theme.spacing.xxs), verticalAlignment = Alignment.CenterVertically) {
         for ((name, color) in swatches) {
@@ -561,7 +562,7 @@ private fun Colours(state: EditorState) {
 
 @Composable
 private fun Dot(color: Int?) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     Box(Modifier.size(SWATCH_SIZE.dp).background(color?.let(::Color) ?: theme.textColorSecondary.copy(alpha = FAINT_ALPHA), theme.circleShape).border(1.dp, theme.borderColor, theme.circleShape))
 }
 
@@ -601,8 +602,8 @@ private fun EditorCanvas(
     textFocus: FocusRequester,
     modifier: Modifier,
 ) {
-    val theme = OneConfigTheme.current
-    val accent = OneConfigTheme.accent
+    val theme = PolyTheme.current
+    val accent = PolyTheme.accent
     val scrim = theme.scrimColor
     val handleFill = theme.popupBackground
     val focus = remember { FocusRequester() }
@@ -705,7 +706,7 @@ private fun EditorCanvas(
 
 @Composable
 private fun BoxScope.ZoomButtons(state: EditorState) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     if (state.viewport == null) return
     Row(Modifier.align(Alignment.BottomStart).padding(theme.spacing.m), horizontalArrangement = Arrangement.spacedBy(theme.spacing.xs)) {
         TextButton("Fit", "maximise", state::fitView, style = ControlStyle.Glass, size = ControlSize.Compact, enabled = state.transform.zoomed, contentDescription = "Fit to view")

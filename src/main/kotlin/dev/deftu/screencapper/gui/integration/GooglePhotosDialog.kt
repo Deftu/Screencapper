@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui.integration
 
@@ -29,17 +29,18 @@ import dev.deftu.screencapper.upload.integration.googlephotos.GooglePhotosForm
 import dev.deftu.screencapper.upload.integration.googlephotos.GooglePhotosSettings
 import dev.deftu.screencapper.upload.integration.googlephotos.GoogleSignIn
 import dev.deftu.screencapper.upload.integration.googlephotos.SignedIn
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.ControlStyle
+import org.polyfrost.design.ui.components.DialogTitle
+import org.polyfrost.design.ui.components.LabeledField
+import org.polyfrost.design.ui.components.ModalDialog
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.TextButton
+import org.polyfrost.design.ui.components.TextField
+import org.polyfrost.design.ui.components.ToggleRow
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.platform.v1.DesktopHelper
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.DialogTitle
-import org.polyfrost.oneconfig.api.ui.v1.components.LabeledField
-import org.polyfrost.oneconfig.api.ui.v1.components.ModalDialog
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
-import org.polyfrost.oneconfig.api.ui.v1.components.TextField
-import org.polyfrost.oneconfig.api.ui.v1.components.ToggleRow
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 import org.polyfrost.oneconfig.utils.v1.Multithreading
 import java.net.URI
 import java.util.concurrent.CancellationException
@@ -52,7 +53,7 @@ internal val GooglePhotosDialogEntry = IntegrationDialog(GooglePhotosSettings.KI
 
 @Composable
 private fun GooglePhotosDialog(existing: UploaderProfile?, onSave: (UploaderProfile) -> Unit, onDismiss: () -> Unit) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val key = existing?.id
     val initial = remember(key) {
         val saved = existing?.let { Integrations.current(it.id) ?: it.integration }?.takeIf { it.kind == GooglePhotosSettings.KIND }
@@ -158,7 +159,7 @@ private fun GooglePhotosDialog(existing: UploaderProfile?, onSave: (UploaderProf
                 isSignedIn -> "Signed in to Google Photos."
                 else -> "Not signed in."
             }
-            Text(status, Modifier.weight(1f), if (isSignedIn && !busy) theme.textColor else theme.textColorSecondary, OneConfigTheme.typography.small)
+            Text(status, Modifier.weight(1f), if (isSignedIn && !busy) theme.textColor else theme.textColorSecondary, PolyTheme.typography.small)
             if (busy) {
                 TextButton("Cancel", {
                     pending?.cancel()
@@ -174,7 +175,7 @@ private fun GooglePhotosDialog(existing: UploaderProfile?, onSave: (UploaderProf
                 )
             }
         }
-        problem?.let { Text(it, Modifier, theme.error, OneConfigTheme.typography.small) }
+        problem?.let { Text(it, Modifier, theme.error, PolyTheme.typography.small) }
 
         ToggleRow("Add to a Screencapper album", useAlbum, { useAlbum = it }, Modifier.fillMaxWidth(), description = "Makes the album on your first upload.")
         ToggleRow("Copy a link to the photo", copyLink, { copyLink = it }, Modifier.fillMaxWidth(), description = "Only you can open it, while signed in to Google.")
@@ -185,6 +186,6 @@ private fun GooglePhotosDialog(existing: UploaderProfile?, onSave: (UploaderProf
 
 @Composable
 private fun Step(text: String) {
-    val theme = OneConfigTheme.current
-    Text(text, Modifier.fillMaxWidth(), theme.textColor, OneConfigTheme.typography.small)
+    val theme = PolyTheme.current
+    Text(text, Modifier.fillMaxWidth(), theme.textColor, PolyTheme.typography.small)
 }

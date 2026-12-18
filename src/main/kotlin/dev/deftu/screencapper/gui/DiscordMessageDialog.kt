@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui
 
@@ -35,17 +35,18 @@ import dev.deftu.screencapper.upload.DiscordOptions
 import dev.deftu.screencapper.upload.ShotDetails
 import dev.deftu.screencapper.upload.TemplateValues
 import dev.deftu.screencapper.upload.UploadTemplate
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.Chip
+import org.polyfrost.design.ui.components.ColorSwatchButton
+import org.polyfrost.design.ui.components.ControlSize
+import org.polyfrost.design.ui.components.LabeledField
+import org.polyfrost.design.ui.components.SurfaceKind
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.TextField
+import org.polyfrost.design.ui.components.ToggleRow
+import org.polyfrost.design.ui.components.themedSurface
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.Chip
-import org.polyfrost.oneconfig.api.ui.v1.components.ColorSwatchButton
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlSize
-import org.polyfrost.oneconfig.api.ui.v1.components.LabeledField
-import org.polyfrost.oneconfig.api.ui.v1.components.SurfaceKind
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.TextField
-import org.polyfrost.oneconfig.api.ui.v1.components.ToggleRow
-import org.polyfrost.oneconfig.api.ui.v1.components.themedSurface
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 import java.time.Instant
 import java.time.OffsetDateTime
 
@@ -96,7 +97,7 @@ internal fun DiscordMessageEditor(
     keepMetadata: Boolean,
     onKeepMetadata: (Boolean) -> Unit,
 ) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     val slots = remember { TextSlot.entries.associateWith { SlotState(options.text(it)) } }
     var target by remember { mutableStateOf(TextSlot.CONTENT) }
@@ -202,7 +203,7 @@ internal fun DiscordMessageEditor(
 
 @Composable
 private fun DiscordPreview(options: DiscordOptions, keepMetadata: Boolean) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     val values = TemplateValues.now("2026-01-01_12.00.00.png", Instant.now(), Instant.now(), if (keepMetadata) SAMPLE_DETAILS else ShotDetails.NONE)
     fun expand(text: String) = UploadTemplate.expand(text, values)
@@ -211,17 +212,17 @@ private fun DiscordPreview(options: DiscordOptions, keepMetadata: Boolean) {
         Modifier.fillMaxWidth().themedSurface(SurfaceKind.Field).padding(horizontal = spacing.l, vertical = spacing.m),
         verticalArrangement = Arrangement.spacedBy(spacing.s),
     ) {
-        Text("Preview · ${options.username.ifBlank { "Webhook" }}", Modifier, theme.textColorSecondary, OneConfigTheme.typography.caption)
-        if (options.content.isNotBlank()) Text(expand(options.content), Modifier, theme.textColor, OneConfigTheme.typography.body)
+        Text("Preview · ${options.username.ifBlank { "Webhook" }}", Modifier, theme.textColorSecondary, PolyTheme.typography.caption)
+        if (options.content.isNotBlank()) Text(expand(options.content), Modifier, theme.textColor, PolyTheme.typography.body)
         if (embed) {
             Row(Modifier.height(IntrinsicSize.Min)) {
                 Box(Modifier.width(3.dp).fillMaxHeight().background(Color(options.color or 0xFF000000.toInt())))
                 Column(Modifier.padding(start = spacing.m), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                    if (options.title.isNotBlank()) Text(expand(options.title), Modifier, theme.textColor, OneConfigTheme.typography.label)
-                    if (options.description.isNotBlank()) Text(expand(options.description), Modifier, theme.textColor, OneConfigTheme.typography.small)
+                    if (options.title.isNotBlank()) Text(expand(options.title), Modifier, theme.textColor, PolyTheme.typography.label)
+                    if (options.description.isNotBlank()) Text(expand(options.description), Modifier, theme.textColor, PolyTheme.typography.small)
                     if (options.imageInEmbed) Hint("Screenshot", "maximise")
                     val footer = listOfNotNull(options.footer.takeIf { it.isNotBlank() }?.let(::expand), "Today at 12:00".takeIf { options.timestamp })
-                    if (footer.isNotEmpty()) Text(footer.joinToString(" · "), Modifier, theme.textColorSecondary, OneConfigTheme.typography.caption)
+                    if (footer.isNotEmpty()) Text(footer.joinToString(" · "), Modifier, theme.textColorSecondary, PolyTheme.typography.caption)
                 }
             }
         }

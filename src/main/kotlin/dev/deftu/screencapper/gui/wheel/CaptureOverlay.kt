@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui.wheel
 
@@ -38,20 +38,21 @@ import dev.deftu.screencapper.screenshot.capture.input.InputBridge
 import net.minecraft.client.Minecraft
 import org.polyfrost.compose.host.controller.Controllers
 import org.polyfrost.compose.minecraft.hud.HudLayer
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.RadialMenu
+import org.polyfrost.design.ui.components.RadialMenuDefaults
+import org.polyfrost.design.ui.components.RadialMenuInput
+import org.polyfrost.design.ui.components.RadialMenuItem
+import org.polyfrost.design.ui.components.RadialMenuState
+import org.polyfrost.design.ui.components.SurfaceKind
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.themedSurface
+import org.polyfrost.design.ui.theme.PolyTheme
+import org.polyfrost.design.ui.theme.PolyThemeData
+import org.polyfrost.design.ui.theme.ThemeStyle
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.OneConfigPrefs
-import org.polyfrost.oneconfig.api.ui.v1.components.RadialMenu
-import org.polyfrost.oneconfig.api.ui.v1.components.RadialMenuDefaults
-import org.polyfrost.oneconfig.api.ui.v1.components.RadialMenuInput
-import org.polyfrost.oneconfig.api.ui.v1.components.RadialMenuItem
-import org.polyfrost.oneconfig.api.ui.v1.components.RadialMenuState
-import org.polyfrost.oneconfig.api.ui.v1.components.SurfaceKind
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.themedSurface
 import org.polyfrost.oneconfig.api.ui.v1.platform.OneConfigComposeOptions
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigUITheme
-import org.polyfrost.oneconfig.api.ui.v1.theme.ThemeStyle
 import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -74,7 +75,7 @@ private const val GLYPH_EM = 10
 private const val STICK_DEAD_ZONE = 0.4f
 private const val STICK_AIM = 10_000f
 
-private val OneConfigUITheme.isSquare: Boolean get() = style == ThemeStyle.Pixel
+private val PolyThemeData.isSquare: Boolean get() = style == ThemeStyle.Pixel
 
 private val animationsOn: Boolean get() = !OneConfigPrefs.reducedMotion
 
@@ -89,7 +90,7 @@ private fun countdownFont(size: TextUnit, square: Boolean, ratio: Float): TextUn
 
 @Composable
 private fun CountdownText(text: String, size: TextUnit, color: Color, weight: FontWeight) {
-    Text(text, Modifier, color, OneConfigTheme.typography.body.copy(fontSize = size, fontWeight = weight), 1, TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+    Text(text, Modifier, color, PolyTheme.typography.body.copy(fontSize = size, fontWeight = weight), 1, TextOverflow.Ellipsis, textAlign = TextAlign.Center)
 }
 
 // Adapted from PolyPlus's radial wheel (Polyfrost, GPL-3.0)
@@ -215,7 +216,7 @@ internal object CaptureOverlay {
 
     @Composable
     private fun Countdown(endsAt: Long, ratio: Float) {
-        val theme = OneConfigTheme.current
+        val theme = PolyTheme.current
         val square = theme.isSquare
         val spacing = theme.spacing
         var now by remember { mutableLongStateOf(System.currentTimeMillis()) }

@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui
 
@@ -22,11 +22,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyGridState
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -78,50 +78,51 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.polyfrost.compose.host.controller.ControllerButton
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.Badge
+import org.polyfrost.design.ui.components.BadgeTone
+import org.polyfrost.design.ui.components.Chip
+import org.polyfrost.design.ui.components.ChipDefaults
+import org.polyfrost.design.ui.components.Confirm
+import org.polyfrost.design.ui.components.ControlSize
+import org.polyfrost.design.ui.components.ControlStyle
+import org.polyfrost.design.ui.components.DropdownMenu
+import org.polyfrost.design.ui.components.EmptyState
+import org.polyfrost.design.ui.components.Icon
+import org.polyfrost.design.ui.components.IconButton
+import org.polyfrost.design.ui.components.IconButtonStyle
+import org.polyfrost.design.ui.components.ImageViewer
+import org.polyfrost.design.ui.components.KeyValueRow
+import org.polyfrost.design.ui.components.MasterDetailLayout
+import org.polyfrost.design.ui.components.MediaTile
+import org.polyfrost.design.ui.components.MenuAction
+import org.polyfrost.design.ui.components.MenuEntry
+import org.polyfrost.design.ui.components.MenuHeading
+import org.polyfrost.design.ui.components.MenuSeparator
+import org.polyfrost.design.ui.components.MoreButton
+import org.polyfrost.design.ui.components.MultiSelect
+import org.polyfrost.design.ui.components.PanelHeader
+import org.polyfrost.design.ui.components.PanelSection
+import org.polyfrost.design.ui.components.Placement
+import org.polyfrost.design.ui.components.ScrollContainer
+import org.polyfrost.design.ui.components.Select
+import org.polyfrost.design.ui.components.SelectionBar
+import org.polyfrost.design.ui.components.SplitButton
+import org.polyfrost.design.ui.components.SurfaceKind
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.TextButton
+import org.polyfrost.design.ui.components.TextField
+import org.polyfrost.design.ui.components.TextPromptDialog
+import org.polyfrost.design.ui.components.contextMenu
+import org.polyfrost.design.ui.components.controllerShortcut
+import org.polyfrost.design.ui.components.rememberImageBitmap
+import org.polyfrost.design.ui.components.themedSurface
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.Badge
-import org.polyfrost.oneconfig.api.ui.v1.components.BadgeTone
-import org.polyfrost.oneconfig.api.ui.v1.components.Chip
-import org.polyfrost.oneconfig.api.ui.v1.components.ChipDefaults
-import org.polyfrost.oneconfig.api.ui.v1.components.Confirm
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlSize
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.DropdownMenu
-import org.polyfrost.oneconfig.api.ui.v1.components.EmptyState
-import org.polyfrost.oneconfig.api.ui.v1.components.Icon
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButton
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButtonStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.ImageViewer
-import org.polyfrost.oneconfig.api.ui.v1.components.KeyValueRow
-import org.polyfrost.oneconfig.api.ui.v1.components.MasterDetailLayout
-import org.polyfrost.oneconfig.api.ui.v1.components.MediaTile
-import org.polyfrost.oneconfig.api.ui.v1.components.MenuAction
-import org.polyfrost.oneconfig.api.ui.v1.components.MenuEntry
-import org.polyfrost.oneconfig.api.ui.v1.components.MenuHeading
-import org.polyfrost.oneconfig.api.ui.v1.components.MenuSeparator
-import org.polyfrost.oneconfig.api.ui.v1.components.MoreButton
-import org.polyfrost.oneconfig.api.ui.v1.components.MultiSelect
-import org.polyfrost.oneconfig.api.ui.v1.components.PanelHeader
-import org.polyfrost.oneconfig.api.ui.v1.components.PanelSection
-import org.polyfrost.oneconfig.api.ui.v1.components.Placement
-import org.polyfrost.oneconfig.api.ui.v1.components.ScrollContainer
-import org.polyfrost.oneconfig.api.ui.v1.components.Select
-import org.polyfrost.oneconfig.api.ui.v1.components.SelectionBar
-import org.polyfrost.oneconfig.api.ui.v1.components.SplitButton
-import org.polyfrost.oneconfig.api.ui.v1.components.SurfaceKind
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
-import org.polyfrost.oneconfig.api.ui.v1.components.TextField
-import org.polyfrost.oneconfig.api.ui.v1.components.TextPromptDialog
-import org.polyfrost.oneconfig.api.ui.v1.components.contextMenu
-import org.polyfrost.oneconfig.api.ui.v1.components.controllerShortcut
-import org.polyfrost.oneconfig.api.ui.v1.components.rememberImageBitmap
-import org.polyfrost.oneconfig.api.ui.v1.components.themedSurface
 import org.polyfrost.oneconfig.api.ui.v1.page.OneConfigPage
 import org.polyfrost.oneconfig.api.ui.v1.page.PageGroup
 import org.polyfrost.oneconfig.api.ui.v1.page.PageText
 import org.polyfrost.oneconfig.api.ui.v1.page.currentPageSearchQueryOrNull
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 import org.polyfrost.oneconfig.utils.v1.ClipboardHelper
 import java.io.File
 import java.time.Instant
@@ -187,7 +188,7 @@ private fun ScreenshotManager() {
     val selection = remember { mutableStateListOf<String>() }
     val query = currentPageSearchQueryOrNull.orEmpty().trim()
 
-    val spacing = OneConfigTheme.current.spacing
+    val spacing = PolyTheme.current.spacing
     val gridState = rememberLazyGridState()
     val listed by produceState<List<Screenshot>?>(null, revision) {
         while (true) {
@@ -348,7 +349,7 @@ private fun Toolbar(
     album: String?,
     onAlbum: (String?) -> Unit,
 ) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val revision = ScreenshotLibrary.revision
     val totalBytes = remember(all) { all.sumOf { it.size } }
     val uploadedCount = remember(all, revision) { all.count { UploadHistory.latest(it) != null } }
@@ -369,10 +370,10 @@ private fun Toolbar(
         MoreButton(albumMenu(album, onAlbum), contentDescription = "Album actions", size = ControlSize.Regular)
         Spacer(Modifier.weight(1f))
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(theme.spacing.xxs)) {
-            Text(countLabel(shownCount, all.size), Modifier, theme.textColor, OneConfigTheme.typography.label)
+            Text(countLabel(shownCount, all.size), Modifier, theme.textColor, PolyTheme.typography.label)
             Text(
                 listOfNotNull(sizeLabel(totalBytes), uploadedCount.takeIf { it > 0 }?.let { "$it uploaded" }).joinToString(" · "),
-                Modifier, theme.textColorSecondary, OneConfigTheme.typography.caption,
+                Modifier, theme.textColorSecondary, PolyTheme.typography.caption,
             )
         }
         Spacer(Modifier.width(theme.spacing.xs))
@@ -415,7 +416,7 @@ private fun ScreenshotGrid(
     onView: (Screenshot) -> Unit,
     onSelect: (Screenshot) -> Unit,
 ) {
-    val spacing = OneConfigTheme.current.spacing
+    val spacing = PolyTheme.current.spacing
     val groups = remember(screenshots, sort) {
         if (sort == SortMode.NEWEST || sort == SortMode.OLDEST) screenshots.groupBy { dayLabel(it.modified) }.toList()
         else listOf("" to screenshots)
@@ -452,10 +453,10 @@ private fun ScreenshotGrid(
 
 @Composable
 private fun GroupHeading(label: String, count: Int) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     Row(Modifier.padding(top = theme.spacing.m, start = theme.spacing.xxs), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(theme.spacing.m)) {
-        Text(label.uppercase(Locale.ROOT), Modifier, theme.textColorSecondary, OneConfigTheme.typography.eyebrow)
-        Text("$count", Modifier, theme.textColorSecondary.copy(alpha = 0.6f), OneConfigTheme.typography.eyebrow)
+        Text(label.uppercase(Locale.ROOT), Modifier, theme.textColorSecondary, PolyTheme.typography.eyebrow)
+        Text("$count", Modifier, theme.textColorSecondary.copy(alpha = 0.6f), PolyTheme.typography.eyebrow)
     }
 }
 
@@ -646,7 +647,7 @@ private fun Viewer(screenshot: Screenshot, list: List<Screenshot>, onNavigate: (
     val index = list.indexOfFirst { it.id == screenshot.id }
     val previous = list.getOrNull(index - 1)
     val next = list.getOrNull(index + 1)
-    val spacing = OneConfigTheme.current.spacing
+    val spacing = PolyTheme.current.spacing
     var fullscreen by remember { mutableStateOf(false) }
     val zooms = remember { RecentZooms() }
     val zoom = zooms[screenshot.file]
@@ -717,7 +718,7 @@ private fun ViewerFrame(screenshot: Screenshot, zoom: ZoomState, onMaximize: () 
             ZoomableImage(screenshot.file, size, intArrayOf(VIEWER_WIDTH), Modifier.fillMaxSize(), zoom, doubleClickZooms = false)
             IconButton(
                 "maximise", "Full screen", onMaximize,
-                Modifier.align(Alignment.TopEnd).padding(OneConfigTheme.current.spacing.m),
+                Modifier.align(Alignment.TopEnd).padding(PolyTheme.current.spacing.m),
                 style = IconButtonStyle.Overlay,
             )
         }
@@ -740,7 +741,7 @@ private val DETAILS_WIDTH = 300.dp
 
 @Composable
 private fun DetailsPanel(screenshot: Screenshot, onDeleted: () -> Unit) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val revision = ScreenshotLibrary.revision
     val links = remember(revision, screenshot.id) { UploadHistory.of(screenshot) }
     val uploading = remember(revision, screenshot.id) { ScreenshotActions.isUploading(screenshot) }
@@ -760,8 +761,8 @@ private fun DetailsPanel(screenshot: Screenshot, onDeleted: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(spacing.xl),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
-                Text(screenshot.file.nameWithoutExtension, Modifier.semantics { heading() }, theme.textColor, OneConfigTheme.typography.titleSmall, 2, TextOverflow.Ellipsis, textAlign = TextAlign.Start)
-                Text(fullTimeLabel(screenshot.modified), Modifier, theme.textColorSecondary, OneConfigTheme.typography.small)
+                Text(screenshot.file.nameWithoutExtension, Modifier.semantics { heading() }, theme.textColor, PolyTheme.typography.titleSmall, 2, TextOverflow.Ellipsis, textAlign = TextAlign.Start)
+                Text(fullTimeLabel(screenshot.modified), Modifier, theme.textColorSecondary, PolyTheme.typography.small)
                 MetadataTags(metadata, Modifier.padding(top = spacing.xs), overImage = false)
             }
 
@@ -826,7 +827,7 @@ private fun DetailsPanel(screenshot: Screenshot, onDeleted: () -> Unit) {
                             .padding(horizontal = spacing.l, vertical = spacing.m),
                         verticalArrangement = Arrangement.spacedBy(spacing.xs),
                     ) {
-                        for (line in chat.lines()) Text(line, Modifier, theme.textColor, OneConfigTheme.typography.caption)
+                        for (line in chat.lines()) Text(line, Modifier, theme.textColor, PolyTheme.typography.caption)
                     }
                 }
             }
@@ -840,7 +841,7 @@ private val NOTE_MIN_HEIGHT = 72.dp
 
 @Composable
 private fun TagEditor(screenshot: Screenshot) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     val revision = UserDataStore.revision
     val tags = remember(revision, screenshot.id) { UserDataStore.tagsOf(screenshot.id) }
@@ -886,14 +887,14 @@ private fun TagEditor(screenshot: Screenshot) {
 
 @Composable
 private fun AlbumPicker(screenshot: Screenshot) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val revision = UserDataStore.revision
     val albums = remember(revision) { UserDataStore.albums() }
     val member = remember(revision, screenshot.id) { UserDataStore.albumsOf(screenshot.id).toSet() }
 
     Column(verticalArrangement = Arrangement.spacedBy(theme.spacing.s)) {
         if (albums.isEmpty()) {
-            Text("No albums yet.", Modifier, theme.textColorSecondary, OneConfigTheme.typography.small)
+            Text("No albums yet.", Modifier, theme.textColorSecondary, PolyTheme.typography.small)
         } else {
             MultiSelect(
                 member,
@@ -934,7 +935,7 @@ private fun NoteEditor(screenshot: Screenshot) {
 @Composable
 private fun MetadataTags(metadata: Map<String, String>?, modifier: Modifier = Modifier, overImage: Boolean = true) {
     if (metadata?.get(MetadataKeys.COORDINATES).isNullOrBlank() && metadata?.get(MetadataKeys.CHAT).isNullOrBlank()) return
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(OneConfigTheme.current.spacing.xs)) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(PolyTheme.current.spacing.xs)) {
         MetadataBadges(metadata, overImage)
     }
 }
@@ -987,7 +988,7 @@ internal fun uploaderMenu(profiles: List<UploaderProfile>, defaultProfile: Uploa
 
 @Composable
 private fun LinkRow(screenshot: Screenshot, link: UploadRecord) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     Column(
         Modifier
@@ -997,11 +998,11 @@ private fun LinkRow(screenshot: Screenshot, link: UploadRecord) {
         verticalArrangement = Arrangement.spacedBy(spacing.xxs),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(link.uploaderName, Modifier.weight(1f), theme.textColor, OneConfigTheme.typography.label)
-            Text(relativeTime(link.uploadedAt), Modifier.padding(end = spacing.m), theme.textColorSecondary, OneConfigTheme.typography.caption)
+            Text(link.uploaderName, Modifier.weight(1f), theme.textColor, PolyTheme.typography.label)
+            Text(relativeTime(link.uploadedAt), Modifier.padding(end = spacing.m), theme.textColorSecondary, PolyTheme.typography.caption)
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(if (link.hasLink) link.url.removePrefix("https://").removePrefix("http://") else "Sent, no public link", Modifier.weight(1f), theme.textColorSecondary, OneConfigTheme.typography.small, 1, TextOverflow.Ellipsis, textAlign = TextAlign.Start)
+            Text(if (link.hasLink) link.url.removePrefix("https://").removePrefix("http://") else "Sent, no public link", Modifier.weight(1f), theme.textColorSecondary, PolyTheme.typography.small, 1, TextOverflow.Ellipsis, textAlign = TextAlign.Start)
             if (link.hasLink) {
                 IconButton("copy", "Copy link", { ClipboardHelper.setString(link.url) }, size = ControlSize.Compact)
                 IconButton("external-link", "Open link", { ScreenshotActions.browse(link.url) }, size = ControlSize.Compact)
@@ -1018,7 +1019,7 @@ private fun LinkRow(screenshot: Screenshot, link: UploadRecord) {
 
 @Composable
 internal fun ScreenshotImage(screenshot: Screenshot, width: Int, modifier: Modifier, scale: ContentScale, background: Boolean = true) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val bitmap = rememberImageBitmap(screenshot.file.toPath(), width)
     val fade by animateFloatAsState(if (bitmap != null) 1f else 0f)
     Box(if (background) modifier.background(theme.componentBackground) else modifier) {

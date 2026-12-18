@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui
 
@@ -25,25 +25,26 @@ import dev.deftu.screencapper.upload.UploaderPresets
 import dev.deftu.screencapper.upload.UploaderProfile
 import dev.deftu.screencapper.upload.UploaderSecrets
 import kotlinx.coroutines.delay
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.Badge
+import org.polyfrost.design.ui.components.BadgeTone
+import org.polyfrost.design.ui.components.ConfirmDialog
+import org.polyfrost.design.ui.components.ControlSize
+import org.polyfrost.design.ui.components.ControlStyle
+import org.polyfrost.design.ui.components.IconButton
+import org.polyfrost.design.ui.components.MenuAction
+import org.polyfrost.design.ui.components.MenuEntry
+import org.polyfrost.design.ui.components.MenuSeparator
+import org.polyfrost.design.ui.components.MoreButton
+import org.polyfrost.design.ui.components.SurfaceKind
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.TextButton
+import org.polyfrost.design.ui.components.contextMenu
+import org.polyfrost.design.ui.components.themedSurface
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.config.v1.Property
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import org.polyfrost.oneconfig.api.ui.v1.api.TinyFdApi
-import org.polyfrost.oneconfig.api.ui.v1.components.Badge
-import org.polyfrost.oneconfig.api.ui.v1.components.BadgeTone
-import org.polyfrost.oneconfig.api.ui.v1.components.ConfirmDialog
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlSize
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.IconButton
-import org.polyfrost.oneconfig.api.ui.v1.components.MenuAction
-import org.polyfrost.oneconfig.api.ui.v1.components.MenuEntry
-import org.polyfrost.oneconfig.api.ui.v1.components.MenuSeparator
-import org.polyfrost.oneconfig.api.ui.v1.components.MoreButton
-import org.polyfrost.oneconfig.api.ui.v1.components.SurfaceKind
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
-import org.polyfrost.oneconfig.api.ui.v1.components.contextMenu
-import org.polyfrost.oneconfig.api.ui.v1.components.themedSurface
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 import org.polyfrost.oneconfig.utils.v1.Multithreading
 
 @Composable
@@ -83,7 +84,7 @@ fun UploaderListEditor(prop: Property<*>) {
         if (defaultId == profile.id) makeDefault(UploaderProfile.IMGUR_ID)
     }
 
-    val spacing = OneConfigTheme.current.spacing
+    val spacing = PolyTheme.current.spacing
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.s)) {
         for (profile in profiles) {
             key(profile.id) {
@@ -175,7 +176,7 @@ private fun UploaderRow(
     onDuplicate: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     val menu: List<MenuEntry> = listOfNotNull(
         MenuAction("Make default", onDefault, icon = "star", enabled = !isDefault),
@@ -201,8 +202,8 @@ private fun UploaderRow(
             selected = isDefault,
         )
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
-            Text(profile.name.ifBlank { "Unnamed uploader" }, Modifier, theme.textColor, OneConfigTheme.typography.label)
-            Text("${UploaderDisplay.kind(profile)} · ${UploaderDisplay.host(profile)}", Modifier, theme.textColorSecondary, OneConfigTheme.typography.small)
+            Text(profile.name.ifBlank { "Unnamed uploader" }, Modifier, theme.textColor, PolyTheme.typography.label)
+            Text("${UploaderDisplay.kind(profile)} · ${UploaderDisplay.host(profile)}", Modifier, theme.textColorSecondary, PolyTheme.typography.small)
         }
         if (UploaderSecrets.lockedFields(profile).isNotEmpty()) Badge("Re-enter secrets", tone = BadgeTone.Warning, icon = "alert-circle")
         TextButton("Edit", onEdit, size = ControlSize.Compact)

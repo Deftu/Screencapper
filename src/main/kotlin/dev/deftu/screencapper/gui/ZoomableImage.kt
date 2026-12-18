@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui
 
@@ -49,13 +49,14 @@ import org.polyfrost.compose.host.controller.Controllers
 import org.polyfrost.compose.host.controller.controllerPan
 import org.polyfrost.compose.host.controller.isFromController
 import org.polyfrost.compose.render.PolyBitmap
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.ControlSize
+import org.polyfrost.design.ui.components.ControlStyle
+import org.polyfrost.design.ui.components.TextButton
+import org.polyfrost.design.ui.components.controllerShortcut
+import org.polyfrost.design.ui.components.rememberImageBitmap
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlSize
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
-import org.polyfrost.oneconfig.api.ui.v1.components.controllerShortcut
-import org.polyfrost.oneconfig.api.ui.v1.components.rememberImageBitmap
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 import java.io.File
 import kotlin.math.ceil
 import kotlin.math.exp
@@ -267,7 +268,7 @@ internal fun ZoomableImage(
                 }
             }
         }
-        if (geometry != null) ZoomChip(state, geometry, Modifier.align(Alignment.BottomStart).padding(OneConfigTheme.current.spacing.m))
+        if (geometry != null) ZoomChip(state, geometry, Modifier.align(Alignment.BottomStart).padding(PolyTheme.current.spacing.m))
     }
 }
 

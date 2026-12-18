@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalOneConfigUiApi::class)
+@file:OptIn(ExperimentalOneConfigUiApi::class, ExperimentalDesignUiApi::class)
 
 package dev.deftu.screencapper.gui
 
@@ -18,20 +18,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.deftu.screencapper.upload.UploaderPresets
 import dev.deftu.screencapper.upload.UploaderProfile
+import org.polyfrost.design.ui.ExperimentalDesignUiApi
+import org.polyfrost.design.ui.components.Badge
+import org.polyfrost.design.ui.components.BadgeTone
+import org.polyfrost.design.ui.components.Card
+import org.polyfrost.design.ui.components.ControlStyle
+import org.polyfrost.design.ui.components.DialogTitle
+import org.polyfrost.design.ui.components.Icon
+import org.polyfrost.design.ui.components.LabeledField
+import org.polyfrost.design.ui.components.ModalDialog
+import org.polyfrost.design.ui.components.Text
+import org.polyfrost.design.ui.components.TextButton
+import org.polyfrost.design.ui.components.TextField
+import org.polyfrost.design.ui.components.ToggleRow
+import org.polyfrost.design.ui.theme.PolyTheme
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
-import org.polyfrost.oneconfig.api.ui.v1.components.Badge
-import org.polyfrost.oneconfig.api.ui.v1.components.BadgeTone
-import org.polyfrost.oneconfig.api.ui.v1.components.Card
-import org.polyfrost.oneconfig.api.ui.v1.components.ControlStyle
-import org.polyfrost.oneconfig.api.ui.v1.components.DialogTitle
-import org.polyfrost.oneconfig.api.ui.v1.components.Icon
-import org.polyfrost.oneconfig.api.ui.v1.components.LabeledField
-import org.polyfrost.oneconfig.api.ui.v1.components.ModalDialog
-import org.polyfrost.oneconfig.api.ui.v1.components.Text
-import org.polyfrost.oneconfig.api.ui.v1.components.TextButton
-import org.polyfrost.oneconfig.api.ui.v1.components.TextField
-import org.polyfrost.oneconfig.api.ui.v1.components.ToggleRow
-import org.polyfrost.oneconfig.api.ui.v1.theme.OneConfigTheme
 
 private enum class UploaderPreset(val label: String, val icon: String, val detail: String) {
     IMGUR("Imgur", "upload", "Built in. Anonymous links, up to 20 MB."),
@@ -50,7 +51,7 @@ internal fun AddUploaderDialog(
     onAdd: (profile: UploaderProfile, edit: Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     var step by remember { mutableStateOf<UploaderPreset?>(null) }
     var integration by remember { mutableStateOf<IntegrationDialog?>(null) }
     var first by remember { mutableStateOf("") }
@@ -144,7 +145,7 @@ internal fun AddUploaderDialog(
 
             else -> {}
         }
-        if (!problem.isNullOrEmpty()) Text(problem, Modifier, theme.error, OneConfigTheme.typography.small)
+        if (!problem.isNullOrEmpty()) Text(problem, Modifier, theme.error, PolyTheme.typography.small)
     }
 }
 
@@ -156,7 +157,7 @@ private fun presetId(preset: UploaderPreset): String? = when (preset) {
 
 @Composable
 private fun IntegrationCard(entry: IntegrationDialog, onClick: () -> Unit) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     Card(
         Modifier.fillMaxWidth(),
@@ -167,8 +168,8 @@ private fun IntegrationCard(entry: IntegrationDialog, onClick: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.l)) {
             Icon(entry.icon, null, Modifier.size(18.dp), theme.textColor)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
-                Text(entry.label, Modifier, theme.textColor, OneConfigTheme.typography.label)
-                Text(entry.detail, Modifier, theme.textColorSecondary, OneConfigTheme.typography.small)
+                Text(entry.label, Modifier, theme.textColor, PolyTheme.typography.label)
+                Text(entry.detail, Modifier, theme.textColorSecondary, PolyTheme.typography.small)
             }
         }
     }
@@ -176,7 +177,7 @@ private fun IntegrationCard(entry: IntegrationDialog, onClick: () -> Unit) {
 
 @Composable
 private fun PresetCard(preset: UploaderPreset, isDefault: Boolean, onClick: () -> Unit) {
-    val theme = OneConfigTheme.current
+    val theme = PolyTheme.current
     val spacing = theme.spacing
     val builtIn = presetId(preset) != null
     Card(
@@ -189,12 +190,12 @@ private fun PresetCard(preset: UploaderPreset, isDefault: Boolean, onClick: () -
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.l)) {
             Icon(preset.icon, null, Modifier.size(18.dp), theme.textColor)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
-                Text(preset.label, Modifier, theme.textColor, OneConfigTheme.typography.label)
-                Text(preset.detail, Modifier, theme.textColorSecondary, OneConfigTheme.typography.small)
+                Text(preset.label, Modifier, theme.textColor, PolyTheme.typography.label)
+                Text(preset.detail, Modifier, theme.textColorSecondary, PolyTheme.typography.small)
             }
             when {
                 isDefault -> Badge("Default", tone = BadgeTone.Accent)
-                builtIn -> Text("Make default", Modifier, theme.textColorSecondary, OneConfigTheme.typography.caption)
+                builtIn -> Text("Make default", Modifier, theme.textColorSecondary, PolyTheme.typography.caption)
             }
         }
     }
