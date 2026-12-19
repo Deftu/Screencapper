@@ -8,7 +8,7 @@ import net.kyori.adventure.text.event.ClickEvent.Payload.Text;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.HoverEvent;
@@ -32,7 +32,7 @@ public final class LegacyText {
     private static String content(Component component) {
         if (component instanceof TextComponent text) return text.content();
         if (component instanceof TranslatableComponent translatable) {
-            String translated = I18n.translate(translatable.key());
+            String translated = I18n.get(translatable.key());
             if (!translated.equals(translatable.key())) return translated;
             return translatable.fallback() != null ? translatable.fallback() : translatable.key();
         }
