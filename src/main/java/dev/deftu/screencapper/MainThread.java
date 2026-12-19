@@ -19,7 +19,7 @@ public final class MainThread {
         //? if >=1.21 {
         Minecraft.getInstance().execute(action);
         //?} else {
-        /*var _ = Minecraft.getInstance().executeTask(action);
+        /*var _ = Minecraft.getInstance().submit(action);
         *///?}
     }
 }
