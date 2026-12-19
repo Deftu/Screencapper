@@ -99,6 +99,8 @@ internal fun SecretsNote() {
     Hint("Keys, tokens and passwords are encrypted in your config.", "lock")
 }
 
+// TextField still only takes the older transformation type
+@Suppress("DEPRECATION")
 private class PartialMask(private val ranges: (String) -> List<IntRange>) : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val chars = text.text.toCharArray()

@@ -25,7 +25,7 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Unique;
 //?} else {
 /*import net.minecraft.client.Minecraft;
-import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.stat.Stat;
 *///?}
@@ -33,7 +33,7 @@ import net.minecraft.stat.Stat;
 //? if >=1.21 {
 @Mixin(ClientAdvancements.class)
 //?} else {
-/*@Mixin(ClientPlayNetworkHandler.class)
+/*@Mixin(ClientPacketListener.class)
 *///?}
 public class AdvancementEarnedMixin {
     //? if >=1.21 {
@@ -67,9 +67,16 @@ public class AdvancementEarnedMixin {
             }
         }
 
+        //? if >=26.3 {
+        boolean shown = packet.showAdvancements();
+        //?} else if >=1.21.11 {
+        /*boolean shown = packet.shouldShowAdvancements();
+        *///?} else {
+        /*boolean shown = true;
+        *///?}
         Set<String> before = screencapper$doneBefore;
         screencapper$doneBefore = Collections.emptySet();
-        AutoCapture.onAdvancementsUpdated(before, done, packet.shouldReset(), screencapper$shown(packet));
+        AutoCapture.onAdvancementsUpdated(before, done, packet.shouldReset(), shown);
     }
 
     @Unique
@@ -80,17 +87,6 @@ public class AdvancementEarnedMixin {
         /*return display.shouldShowToast();
         *///?}
     }
-
-    @Unique
-    private static boolean screencapper$shown(ClientboundUpdateAdvancementsPacket packet) {
-        //? if >=26.3 {
-        return packet.showAdvancements();
-        //?} else if >=1.21.11 {
-        /*return packet.shouldShowAdvancements();
-        *///?} else {
-        /*return true;
-        *///?}
-    }
     //?} else {
     /*@Shadow
     private boolean hasAchievements;
@@ -98,7 +94,7 @@ public class AdvancementEarnedMixin {
     @Inject(method = "handleStats(Lnet/minecraft/network/packet/s2c/play/StatsS2CPacket;)V", at = @At("HEAD"))
     private void screencapper$reportEarned(StatsS2CPacket packet, CallbackInfo ci) {
         Minecraft minecraft = Minecraft.getInstance();
-        if (!minecraft.isOnSameThread()) {
+        if (!minecraft.isSameThread()) {
             return;
         }
 

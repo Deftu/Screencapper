@@ -6,11 +6,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-//? if >=1.21 {
 import net.minecraft.client.renderer.GameRenderer;
-//?} else {
-/*import net.minecraft.client.render.GameRenderer;
-*///?}
 
 //? if <1.21.11 {
 /*import com.llamalad7.mixinextras.injector.ModifyReturnValue;

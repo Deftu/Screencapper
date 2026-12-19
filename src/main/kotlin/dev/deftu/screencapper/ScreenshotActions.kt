@@ -1,5 +1,7 @@
 package dev.deftu.screencapper
 
+import java.net.URI
+import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 import dev.deftu.screencapper.clipboard.FileListSelection
 import dev.deftu.screencapper.clipboard.MultiCopy
 import dev.deftu.screencapper.clipboard.MultiCopyResult
@@ -61,9 +63,13 @@ object ScreenshotActions {
             val result = MultiCopy.copy(files, { ClipboardHelper.setTransferable(FileListSelection(it)) }, { ClipboardHelper.setString(it) })
             when (result) {
                 MultiCopyResult.NothingToCopy -> notifyError("Copy failed", "Those screenshots no longer exist.")
+
                 is MultiCopyResult.Single -> screenshots.firstOrNull { it.file.absoluteFile == result.file }?.let { copy(it) }
+
                 is MultiCopyResult.Files -> notifySuccess("Copied", "${result.files.size} screenshots are on your clipboard.")
+
                 is MultiCopyResult.Paths -> notifySuccess("Copied file paths", "Your clipboard can't hold files here, so the paths of ${result.files.size} screenshots were copied instead.")
+
                 is MultiCopyResult.Failed -> {
                     Screencapper.LOGGER.error("Failed to copy {} screenshots", result.files.size)
                     notifyError("Copy failed", "Couldn't copy ${result.files.size} screenshots to the clipboard.")
@@ -102,13 +108,13 @@ object ScreenshotActions {
             } finally {
                 uploading.remove(screenshot.id)
             }
-            runCatching { Notifications.dismiss(progress) }
+            val _ = runCatching { Notifications.dismiss(progress) }
             result.onSuccess { record ->
                 ChatCards.uploadFinished(screenshot, record)
                 ScreenshotLibrary.changed()
                 if (record.hasLink) {
                     ClipboardHelper.setString(record.url)
-                    notifyLink(screenshot, record.url, "Uploaded to $service")
+                    notifyLink(record.url, "Uploaded to $service")
                 } else {
                     notifySuccess("Uploaded to $service", "${screenshot.name} was sent to $service.")
                 }
@@ -160,6 +166,7 @@ object ScreenshotActions {
                 notifyError("Couldn't rename", check.reason)
                 return null
             }
+
             is RenameCheck.Ok -> check
         }
         if (!FastCapture.claim(target.file)) {
@@ -210,14 +217,14 @@ object ScreenshotActions {
         if (failed > 0) notifyError("Delete failed", "Couldn't delete $failed screenshots.")
     }
 
-    @OptIn(org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi::class)
+    @OptIn(ExperimentalOneConfigUiApi::class)
     fun openManager(focus: Screenshot? = null) {
         ScreenshotsPage.focus(focus)
         OneConfigUI.open(ScreenshotsPage)
     }
 
     fun browse(url: String) {
-        val uri = runCatching { java.net.URI(url) }.getOrNull()
+        val uri = runCatching { URI(url) }.getOrNull()
         if (uri == null || uri.scheme?.lowercase() !in setOf("http", "https") || uri.host.isNullOrEmpty()) {
             notifyError("Couldn't open link", url)
             return
@@ -233,9 +240,11 @@ object ScreenshotActions {
         Notifications.error(title, message)
     }
 
-    private fun notifyLink(screenshot: Screenshot, url: String, title: String) {
+    private fun notifyLink(url: String, title: String) {
         Notifications.send(
-            title, url, NotificationType.SUCCESS,
+            title,
+            url,
+            NotificationType.SUCCESS,
             actions = listOf(
                 NotificationAction("Open link", primary = true) { browse(url) },
                 NotificationAction("Copy link") { ClipboardHelper.setString(url) },

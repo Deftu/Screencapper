@@ -18,12 +18,11 @@ import com.mojang.blaze3d.systems.RenderSystem
 //?} else if >=1.21 {
 /*import com.mojang.blaze3d.platform.Lighting
 import com.mojang.blaze3d.systems.RenderSystem
-import dev.deftu.screencapper.mixin.highres.HighResWindowAccessor
 import net.minecraft.client.gui.GuiGraphics
 import org.joml.Matrix4f
 *///?} else {
 /*import net.minecraft.client.render.Window
-import net.minecraft.client.render.platform.GlStateManager
+import com.mojang.blaze3d.platform.GlStateManager
 import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.GL11
 *///?}
@@ -33,8 +32,10 @@ import org.lwjgl.opengl.GL11
 
 // Based on Fabrishot by ramidzkh (MIT)
 object HighResRenderer {
-    private const val MAX_TILED_SIDE = 16384
     private const val READ_TIMEOUT_FRAMES = 120
+
+    //? if <1.21.11
+    /*private const val MAX_TILED_SIDE = 16384*/
 
     private class Job(
         val width: Int,
@@ -108,7 +109,7 @@ object HighResRenderer {
         val job = job ?: return
         try {
             if (job.reading) {
-                if (++job.readFrames > READ_TIMEOUT_FRAMES) throw IllegalStateException("The framebuffer read never finished")
+                check(++job.readFrames <= READ_TIMEOUT_FRAMES) { "The framebuffer read never finished" }
                 return
             }
             if (job.frames++ < job.delay) return
@@ -155,11 +156,13 @@ object HighResRenderer {
         val tiles = ArrayList<ReadTile>()
         try {
             tiledAspect = grid.aspect
-            for (row in 0 until grid.rows) for (column in 0 until grid.columns) {
-                tile = grid.projection(column, row)
-                renderLevel(grid.tileWidth, grid.tileHeight, partialTick)
-                overlay?.invoke()
-                CaptureSource.readMain { width, height, pixels, release -> tiles += ReadTile(column, row, width, height, pixels, release) }
+            for (row in 0 until grid.rows) {
+                for (column in 0 until grid.columns) {
+                    tile = grid.projection(column, row)
+                    renderLevel(grid.tileWidth, grid.tileHeight, partialTick)
+                    overlay?.invoke()
+                    CaptureSource.readMain { width, height, pixels, release -> tiles += ReadTile(column, row, width, height, pixels, release) }
+                }
             }
             return tiles
         } catch (e: Throwable) {
@@ -294,19 +297,19 @@ object HighResRenderer {
     private fun scaledGuiScale(scale: Double, oldWidth: Int, oldHeight: Int, newWidth: Int, newHeight: Int): Int =
         max(1, (scale * min(newWidth.toFloat() / oldWidth, newHeight.toFloat() / oldHeight)).roundToInt())
 
+    // Each parameter is only read on some Minecraft versions
     @Suppress("UNUSED_PARAMETER")
     private fun renderHud(job: Job, partialTick: Float) {
         //? if >=1.21 && <1.21.11 {
         /*val minecraft = Minecraft.getInstance()
         val window = minecraft.window
-        val access = window as HighResWindowAccessor
         val oldWidth = window.width
         val oldHeight = window.height
         val oldScale = window.guiScale
         val screen = minecraft.screen
         try {
-            access.`screencapper$setFramebufferWidth`(job.width)
-            access.`screencapper$setFramebufferHeight`(job.height)
+            window.framebufferWidth = job.width
+            window.framebufferHeight = job.height
             window.setGuiScale(scaledGuiScale(oldScale, oldWidth, oldHeight, job.width, job.height).toDouble())
             minecraft.screen = null
             val ortho = Matrix4f().setOrtho(0f, (window.width / window.guiScale).toFloat(), (window.height / window.guiScale).toFloat(), 0f, 1000f, 21000f)
@@ -327,8 +330,8 @@ object HighResRenderer {
             }
         } finally {
             minecraft.screen = screen
-            access.`screencapper$setFramebufferWidth`(oldWidth)
-            access.`screencapper$setFramebufferHeight`(oldHeight)
+            window.framebufferWidth = oldWidth
+            window.framebufferHeight = oldHeight
             window.setGuiScale(oldScale)
         }
         *///?} else if <1.21 {
@@ -356,6 +359,7 @@ object HighResRenderer {
         *///?}
     }
 
+    // Each parameter is only read on some Minecraft versions
     @Suppress("UNUSED_PARAMETER")
     private fun setFramebufferSize(width: Int, height: Int) {
         //? if >=26.2 {
@@ -435,10 +439,11 @@ object HighResRenderer {
         //? if >=1.21 {
         return minecraft.level != null && minecraft.player != null && minecraft.isGameLoadFinished
         //?} else {
-        /*return minecraft.world != null && minecraft.getCamera() != null
+        /*return minecraft.level != null && minecraft.cameraEntity != null
         *///?}
     }
 
+    // Each parameter is only read on some Minecraft versions
     @Suppress("UNUSED_PARAMETER")
     private fun renderLevel(width: Int, height: Int, partialTick: Float) {
         //? if >=1.21 && <1.21.11 {
@@ -459,8 +464,8 @@ object HighResRenderer {
         minecraft.singleplayerServer?.let { return it.worldData.levelName }
         return minecraft.currentServer?.name
         //?} else {
-        /*minecraft.getServer()?.let { return it.getWorldName() }
-        return minecraft.getCurrentServerEntry()?.name
+        /*minecraft.singleplayerServer?.let { return it.worldName }
+        return minecraft.currentServer?.name
         *///?}
     }
 }

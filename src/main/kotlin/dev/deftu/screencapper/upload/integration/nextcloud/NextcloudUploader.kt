@@ -24,11 +24,14 @@ class NextcloudUploader(private val transport: NextcloudTransport, private val r
             val reply = transport.send(NextcloudRequests.put(credentials, url, bytes, contentType))
             when {
                 reply.ok -> return NextcloudUploaded(url, if (config.link == NextcloudLink.PUBLIC) share(credentials, url, path) else null)
+
                 reply.status == 412 -> attempt++
+
                 reply.status == 409 && !foldersCreated && folder.isNotEmpty() -> {
                     createFolders(config, folder)
                     foldersCreated = true
                 }
+
                 else -> throw UploadException(NextcloudReplies.describe(reply))
             }
         }
@@ -56,8 +59,8 @@ class NextcloudUploader(private val transport: NextcloudTransport, private val r
     private fun share(credentials: NextcloudCredentials, url: String, path: List<String>): NextcloudShare = try {
         NextcloudReplies.share(transport.send(NextcloudRequests.createShare(credentials, NextcloudPaths.sharePath(path))))
     } catch (e: UploadException) {
-        runCatching { transport.send(NextcloudRequests.deleteFile(credentials, url)) }
-        throw UploadException("Couldn't make a public link, so the upload was removed. ${e.message} To skip links, pick No link in the uploader settings.")
+        val _ = runCatching { transport.send(NextcloudRequests.deleteFile(credentials, url)) }
+        throw UploadException("Couldn't make a public link, so the upload was removed. ${e.message} To skip links, pick No link in the uploader settings.", e)
     }
 }
 

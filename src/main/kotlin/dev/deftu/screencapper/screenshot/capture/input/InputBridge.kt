@@ -29,11 +29,7 @@ internal object InputBridge {
     *///?}
 
     val gameDirectory: File
-        //? if >=1.21 {
         get() = minecraft.gameDirectory
-        //?} else {
-        /*get() = minecraft.gameDir
-        *///?}
 
     fun isKeyDown(key: Int): Boolean {
         //? if >=26.3 {

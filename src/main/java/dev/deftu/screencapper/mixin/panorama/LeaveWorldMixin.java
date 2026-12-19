@@ -18,7 +18,7 @@ import net.minecraft.client.gui.screens.Screen;
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.gui.screen.menu.GameMenuScreen;
-import net.minecraft.client.world.ClientWorld;
+import net.minecraft.client.multiplayer.ClientLevel;
 *///?}
 
 //? if >=1.21.11 {
@@ -55,8 +55,8 @@ public class LeaveWorldMixin {
         }
     }
     *///?} else {
-    /*@WrapOperation(method = "buttonClicked(Lnet/minecraft/client/gui/widget/ButtonWidget;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/world/ClientWorld;disconnect()V"))
-    private void screencapper$panoramaOnLeave(ClientWorld world, Operation<Void> original) {
+    /*@WrapOperation(method = "buttonClicked(Lnet/minecraft/client/gui/components/Button;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;disconnect()V"))
+    private void screencapper$panoramaOnLeave(ClientLevel world, Operation<Void> original) {
         LeavePanorama.take();
         original.call(world);
     }

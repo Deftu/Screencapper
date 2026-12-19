@@ -2,6 +2,8 @@
 
 package dev.deftu.screencapper.gui.editor
 
+import dev.deftu.screencapper.AppDispatchers
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -97,7 +99,6 @@ import dev.deftu.screencapper.screenshot.capture.CapturedImage
 import dev.deftu.screencapper.screenshot.capture.compression.CompressionProfile
 import dev.deftu.screencapper.screenshot.capture.compression.ImageCompressor
 import dev.deftu.screencapper.screenshot.capture.compression.ResizeMode
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.withContext
@@ -196,9 +197,8 @@ private data class Bake(val source: CapturedImage?, val orientation: Orientation
 
 private enum class SourceLoad { LOADING, FAILED, READY }
 
-
 @Composable
-internal fun ScreenshotEditor(screenshot: Screenshot, onClose: () -> Unit, onSaved: (Screenshot) -> Unit) {
+internal fun ScreenshotEditor(screenshot: Screenshot, onClose: () -> Unit, onSave: (Screenshot) -> Unit) {
     val theme = PolyTheme.current
     val spacing = theme.spacing
     val state = remember(screenshot.id) { EditorState() }
@@ -207,10 +207,10 @@ internal fun ScreenshotEditor(screenshot: Screenshot, onClose: () -> Unit, onSav
     var base by remember(screenshot.id) { mutableStateOf<BaseImage?>(null) }
     var floating by remember(screenshot.id) { mutableStateOf<FloatingPreview?>(null) }
     val latestClose by rememberUpdatedState(onClose)
-    val latestSaved by rememberUpdatedState(onSaved)
+    val latestSaved by rememberUpdatedState(onSave)
 
     LaunchedEffect(screenshot.id) {
-        val loaded = withContext(Dispatchers.IO) {
+        val loaded = withContext(AppDispatchers.io) {
             runCatching { ImageCompressor.fromImage(screenshot.readImage()) }
                 .onFailure { Screencapper.LOGGER.error("Couldn't open {} for editing", screenshot.name, it) }
                 .getOrNull()
@@ -226,7 +226,7 @@ internal fun ScreenshotEditor(screenshot: Screenshot, onClose: () -> Unit, onSav
             .collect { bake ->
                 val source = bake.source ?: return@collect
                 val full = rendered(source, bake.orientation, bake.items)
-                base = withContext(Dispatchers.Default) { BaseImage(previewScaled(full).toImageBitmap(), full, bake.items.size) }
+                base = withContext(AppDispatchers.default) { BaseImage(previewScaled(full).toImageBitmap(), full, bake.items.size) }
             }
     }
 
@@ -236,7 +236,7 @@ internal fun ScreenshotEditor(screenshot: Screenshot, onClose: () -> Unit, onSav
         val items = state.displayItems()
         val orientation = state.doc.orientation
         val full = rendered(source, orientation, items)
-        val lifted = withContext(Dispatchers.Default) {
+        val lifted = withContext(AppDispatchers.default) {
             val patch = EditRenderer.region(full, rect)
             FloatingPreview(Selection.Area(rect, EditRenderer.ringAverage(full, rect), patch), BaseImage(previewScaled(full).toImageBitmap(), full, items.size), patch.toImageBitmap())
         }
@@ -251,7 +251,9 @@ internal fun ScreenshotEditor(screenshot: Screenshot, onClose: () -> Unit, onSav
         {
             when {
                 state.escape() -> Unit
+
                 state.saving -> Unit
+
                 state.canSave -> Confirm.ask(
                     "Discard your edits?",
                     if (state.saved != null) "Changes since your last save are thrown away." else "Your changes are thrown away. ${screenshot.name} stays as it is.",
@@ -337,7 +339,9 @@ internal fun ScreenshotEditor(screenshot: Screenshot, onClose: () -> Unit, onSav
             primaryAction = {
                 TextButton("Cancel", cancel, enabled = !state.saving)
                 TextButton(
-                    if (state.saving) "Saving..." else "Save copy", "tick", save,
+                    if (state.saving) "Saving..." else "Save copy",
+                    "tick",
+                    save,
                     style = ControlStyle.Primary,
                     enabled = canSave,
                 )
@@ -347,7 +351,9 @@ internal fun ScreenshotEditor(screenshot: Screenshot, onClose: () -> Unit, onSav
         OptionsRow(state, textFocus, finish)
         when (load) {
             SourceLoad.READY -> EditorCanvas(state, base, floating, pick, textFocus, Modifier.weight(1f).fillMaxWidth())
+
             SourceLoad.LOADING -> Spacer(Modifier.weight(1f))
+
             SourceLoad.FAILED -> EmptyState(
                 "Can't edit this screenshot",
                 Modifier.weight(1f).fillMaxWidth(),
@@ -373,13 +379,14 @@ private fun OptionsRow(state: EditorState, focus: FocusRequester, onDone: () -> 
     val theme = PolyTheme.current
     val spacing = theme.spacing
     val draft = state.draft
-    LaunchedEffect(draft?.id) { if (draft != null) runCatching { focus.requestFocus() } }
+    LaunchedEffect(draft?.id) { if (draft != null) focus.tryRequestFocus() }
     val result = state.result
 
     Row(Modifier.fillMaxWidth().height(ROW_HEIGHT), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.m)) {
         val selected = (state.selection as? Selection.Object)?.let { state.doc.item(it.id) }
         when {
             result != null -> SavedActions(result, onDone)
+
             draft != null -> {
                 Colours(state)
                 EffectOptions(state)
@@ -406,6 +413,7 @@ private fun OptionsRow(state: EditorState, focus: FocusRequester, onDone: () -> 
             }
 
             state.selection != null -> DeleteButton(state)
+
             else -> ToolOptions(state)
         }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(spacing.s, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
@@ -421,9 +429,10 @@ private fun DeleteButton(state: EditorState) {
 }
 
 @Composable
-private fun ToolOptions(state: EditorState) {
+private fun RowScope.ToolOptions(state: EditorState) {
     when (state.tool) {
         EditTool.CROP -> CropOptions(state)
+
         EditTool.DRAW -> {
             IconGroup {
                 for (pen in Pen.entries) IconButton(pen.icon, pen.label, { state.pen = pen }, size = ControlSize.Compact, selected = state.pen == pen)
@@ -455,7 +464,7 @@ private fun ToolOptions(state: EditorState) {
 }
 
 @Composable
-private fun ItemOptions(state: EditorState, item: Item) {
+private fun RowScope.ItemOptions(state: EditorState, item: Item) {
     when (item) {
         is TextBox -> {
             Colours(state)
@@ -494,9 +503,11 @@ private fun IconGroup(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun CropOptions(state: EditorState) {
+private fun RowScope.CropOptions(state: EditorState) {
     Select(
-        state.aspect, CropAspect.entries, { state.aspect = it },
+        state.aspect,
+        CropAspect.entries,
+        { state.aspect = it },
         Modifier.width(ASPECT_WIDTH.dp),
         label = { it.label },
         size = ControlSize.Compact,
@@ -508,11 +519,13 @@ private fun CropOptions(state: EditorState) {
 }
 
 @Composable
-private fun EffectOptions(state: EditorState) {
+private fun RowScope.EffectOptions(state: EditorState) {
     val box = state.activeBox
     val effect = box?.effect ?: state.effect
     Select(
-        effect, TextEffect.entries, state::pickEffect,
+        effect,
+        TextEffect.entries,
+        state::pickEffect,
         Modifier.width(EFFECT_WIDTH.dp),
         label = { it.label },
         size = ControlSize.Compact,
@@ -526,7 +539,7 @@ private fun EffectOptions(state: EditorState) {
 }
 
 @Composable
-private fun SavedActions(copy: Screenshot, onDone: () -> Unit) {
+private fun RowScope.SavedActions(copy: Screenshot, onDone: () -> Unit) {
     val revision = ScreenshotLibrary.revision
     val uploading = remember(revision, copy.id) { ScreenshotActions.isUploading(copy) }
     val profiles = remember(revision) { ScreencapperConfig.profiles }
@@ -547,7 +560,7 @@ private fun SizeChips(state: EditorState) {
 }
 
 @Composable
-private fun Colours(state: EditorState) {
+private fun RowScope.Colours(state: EditorState) {
     val theme = PolyTheme.current
     val current = state.selectedItem?.takeUnless { it is Layer }?.color ?: state.color
     val swatches = listOf("Theme colour" to PolyTheme.accent.toArgb()) + PALETTE + listOfNotNull(state.custom?.let { "Your colour" to it })
@@ -600,7 +613,7 @@ private fun EditorCanvas(
     floating: FloatingPreview?,
     onPick: (ImagePoint) -> Unit,
     textFocus: FocusRequester,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     val theme = PolyTheme.current
     val accent = PolyTheme.accent
@@ -633,7 +646,7 @@ private fun EditorCanvas(
                         Hover.NONE -> PointerIcon.Default
                     },
                 )
-                .editorGestures(state, onPick) { runCatching { if (state.draft != null) textFocus.requestFocus() else focus.requestFocus() } },
+                .editorGestures(state, onPick) { (if (state.draft != null) textFocus else focus).tryRequestFocus() },
         ) {
             Canvas(Modifier.fillMaxSize()) {
                 val viewport = state.viewport ?: return@Canvas
@@ -829,5 +842,10 @@ private fun previewScaled(image: CapturedImage): CapturedImage =
     if (image.width <= PREVIEW_WIDTH) image else ImageCompressor.resize(image, CompressionProfile(resize = ResizeMode.MAX_SIZE, maxWidth = PREVIEW_WIDTH))
 
 private suspend fun rendered(source: CapturedImage, orientation: Orientation, items: List<Item>): CapturedImage {
-    return withContext(Dispatchers.Default) { EditRenderer.render(orientation.apply(source), items) }
+    return withContext(AppDispatchers.default) { EditRenderer.render(orientation.apply(source), items) }
+}
+
+/** Does nothing when the target has already left the composition */
+private fun FocusRequester.tryRequestFocus() {
+    val _ = runCatching { requestFocus() }
 }

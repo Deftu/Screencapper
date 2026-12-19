@@ -25,6 +25,8 @@ import org.polyfrost.oneconfig.api.config.v1.Tree
 import org.polyfrost.oneconfig.api.config.v1.Visualizer
 import org.polyfrost.oneconfig.api.config.v1.migrate.ConfigMigrations
 
+private val COLOUR_COUNTS = listOf(0, 256, 128, 64).toTypedArray()
+
 object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Category.QOL, "/assets/screencapper/screencapper.svg") {
     private const val GENERAL = "General"
     private const val CAPTURE = "Capture"
@@ -90,8 +92,13 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     var previewHoverActions by switch(name = "Hover actions", def = true, description = "With chat or a menu like the pause menu open, hover the preview for its buttons, or click it to open it in Screenshots.", category = GENERAL, subcategory = PREVIEW)
 
     private val previewActions by Provider(
-        null, "Actions", "Buttons shown when you hover the preview.", GENERAL, PREVIEW,
-        Void::class.java, Visualizer { _ -> ActionsRow(previewActionToggles) },
+        null,
+        "Actions",
+        "Buttons shown when you hover the preview.",
+        GENERAL,
+        PREVIEW,
+        Void::class.java,
+        Visualizer { _ -> ActionsRow(previewActionToggles) },
     )
 
     var previewCopy by switch(name = "Copy", def = true, description = "Shows the copy button on the preview.", category = GENERAL, subcategory = PREVIEW)
@@ -116,10 +123,16 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
         addMetadata("hidden", true)
     }
 
+    // Creating the option registers it, so nothing reads the property
     @Suppress("unused")
     private val screenshotKey by Provider(
-        null, "Screenshot key", "The vanilla screenshot key, so changing it here also changes it in Controls.", CAPTURE, WHEEL,
-        Void::class.java, ScreenshotKey.visualizer,
+        null,
+        "Screenshot key",
+        "The vanilla screenshot key, so changing it here also changes it in Controls.",
+        CAPTURE,
+        WHEEL,
+        Void::class.java,
+        ScreenshotKey.visualizer,
     )
 
     var holdForMenu by switch(
@@ -133,8 +146,13 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     var holdThreshold by slider(name = "Hold time", def = 300f, description = "How long to hold the key before the wheel opens.", category = CAPTURE, subcategory = WHEEL, unit = "ms", min = 150f, max = 1000f, step = 50f)
 
     var wheelOptions by Provider(
-        "", "Wheel options", "Which shots the wheel offers, in what order, and how each one is taken.", CAPTURE, WHEEL,
-        String::class.java, Visualizer { prop -> WheelOptionsEditor(prop) },
+        "",
+        "Wheel options",
+        "Which shots the wheel offers, in what order, and how each one is taken.",
+        CAPTURE,
+        WHEEL,
+        String::class.java,
+        Visualizer { prop -> WheelOptionsEditor(prop) },
     ).fullWidth()
 
     var highResWidth by number(name = "Width", def = 3840f, description = "Width of custom high-res screenshots.", category = CAPTURE, subcategory = HIGH_RES, unit = "px", min = 16f, max = 16384f)
@@ -166,7 +184,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     var normalChoice by dropdown(name = "Save as", defaultOption = CompressionChoice.LOSSLESS, options = CompressionChoice.FOR_SAVING, description = "Lossless keeps every pixel, the other presets make smaller files, and Custom shows every option.", category = SAVING, subcategory = NORMAL_SHOTS, stringTransformer = { it.label })
     var normalFormat by dropdown(name = "Format", defaultOption = ImageFormat.PNG, options = ImageFormat.entries.toTypedArray(), description = FORMAT_INFO, category = SAVING, subcategory = NORMAL_SHOTS, stringTransformer = { it.displayName })
     var normalQuality by slider(name = "Quality", def = 90f, description = QUALITY_INFO, category = SAVING, subcategory = NORMAL_SHOTS, min = 10f, max = 100f, step = 5f)
-    var normalColours by dropdown(name = "Colours", defaultOption = 0, options = arrayOf(0, 256, 128, 64), description = COLOURS_INFO, category = SAVING, subcategory = NORMAL_SHOTS, stringTransformer = { if (it == 0) "All colours" else "$it colours" })
+    var normalColours by dropdown(name = "Colours", defaultOption = 0, options = COLOUR_COUNTS, description = COLOURS_INFO, category = SAVING, subcategory = NORMAL_SHOTS, stringTransformer = { if (it == 0) "All colours" else "$it colours" })
     var normalDither by switch(name = "Dithering", def = true, description = DITHER_INFO, category = SAVING, subcategory = NORMAL_SHOTS)
     var normalResize by dropdown(name = "Resize", defaultOption = ResizeMode.NONE, options = ResizeMode.entries.toTypedArray(), description = RESIZE_INFO, category = SAVING, subcategory = NORMAL_SHOTS, stringTransformer = { it.displayName })
     var normalScale by slider(name = "Scale", def = 50f, description = SCALE_INFO, category = SAVING, subcategory = NORMAL_SHOTS, unit = "%", min = 10f, max = 100f, step = 5f)
@@ -187,7 +205,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     var highResChoice by dropdown(name = "Save as", defaultOption = CompressionChoice.LOSSLESS, options = CompressionChoice.FOR_SAVING, description = "How high-res screenshots are saved; lossless ones can be very large.", category = SAVING, subcategory = HIGH_RES_SHOTS, stringTransformer = { it.label })
     var highResFormat by dropdown(name = "Format", defaultOption = ImageFormat.PNG, options = ImageFormat.entries.toTypedArray(), description = FORMAT_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS, stringTransformer = { it.displayName })
     var highResQuality by slider(name = "Quality", def = 90f, description = QUALITY_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS, min = 10f, max = 100f, step = 5f)
-    var highResColours by dropdown(name = "Colours", defaultOption = 0, options = arrayOf(0, 256, 128, 64), description = COLOURS_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS, stringTransformer = { if (it == 0) "All colours" else "$it colours" })
+    var highResColours by dropdown(name = "Colours", defaultOption = 0, options = COLOUR_COUNTS, description = COLOURS_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS, stringTransformer = { if (it == 0) "All colours" else "$it colours" })
     var highResDither by switch(name = "Dithering", def = true, description = DITHER_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS)
     var highResResize by dropdown(name = "Resize", defaultOption = ResizeMode.NONE, options = ResizeMode.entries.toTypedArray(), description = RESIZE_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS, stringTransformer = { it.displayName })
     var highResScale by slider(name = "Scale", def = 50f, description = SCALE_INFO, category = SAVING, subcategory = HIGH_RES_SHOTS, unit = "%", min = 10f, max = 100f, step = 5f)
@@ -211,8 +229,13 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
         get() = screenshotMessage != ScreenshotMessage.VANILLA
 
     private val chatActions by Provider(
-        null, "Actions", "Buttons shown on the screenshot card.", CHAT, GENERAL,
-        Void::class.java, Visualizer { _ -> ActionsRow(chatActionToggles) },
+        null,
+        "Actions",
+        "Buttons shown on the screenshot card.",
+        CHAT,
+        GENERAL,
+        Void::class.java,
+        Visualizer { _ -> ActionsRow(chatActionToggles) },
     )
 
     var chatView by switch(name = "View", def = true, description = "Shows the action that opens the screenshot in the Screenshots page.", category = CHAT, subcategory = GENERAL)
@@ -245,8 +268,13 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     }
 
     var uploaders by Provider(
-        "[]", "Uploaders", "Imgur and Catbox are built in, and the starred uploader is the default.", UPLOADING, GENERAL,
-        String::class.java, Visualizer { prop -> UploaderListEditor(prop) },
+        "[]",
+        "Uploaders",
+        "Imgur and Catbox are built in, and the starred uploader is the default.",
+        UPLOADING,
+        GENERAL,
+        String::class.java,
+        Visualizer { prop -> UploaderListEditor(prop) },
     ).fullWidth()
 
     var autoUpload by switch(name = "Upload new screenshots", def = false, description = "Uploads each new screenshot to the default uploader and copies its link.", category = UPLOADING, subcategory = GENERAL)
@@ -254,7 +282,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     var uploadChoice by dropdown(name = "Upload as", defaultOption = CompressionChoice.BALANCED, options = CompressionChoice.FOR_UPLOADS, description = "How screenshots are re-encoded before uploading; files shrink further if a host needs it.", category = UPLOADING, subcategory = GENERAL, stringTransformer = { it.label })
     var uploadFormat by dropdown(name = "Format", defaultOption = ImageFormat.PNG, options = ImageFormat.entries.toTypedArray(), description = FORMAT_INFO, category = UPLOADING, subcategory = GENERAL, stringTransformer = { it.displayName })
     var uploadQuality by slider(name = "Quality", def = 90f, description = QUALITY_INFO, category = UPLOADING, subcategory = GENERAL, min = 10f, max = 100f, step = 5f)
-    var uploadColours by dropdown(name = "Colours", defaultOption = 0, options = arrayOf(0, 256, 128, 64), description = COLOURS_INFO, category = UPLOADING, subcategory = GENERAL, stringTransformer = { if (it == 0) "All colours" else "$it colours" })
+    var uploadColours by dropdown(name = "Colours", defaultOption = 0, options = COLOUR_COUNTS, description = COLOURS_INFO, category = UPLOADING, subcategory = GENERAL, stringTransformer = { if (it == 0) "All colours" else "$it colours" })
     var uploadDither by switch(name = "Dithering", def = true, description = DITHER_INFO, category = UPLOADING, subcategory = GENERAL)
     var uploadResize by dropdown(name = "Resize", defaultOption = ResizeMode.NONE, options = ResizeMode.entries.toTypedArray(), description = RESIZE_INFO, category = UPLOADING, subcategory = GENERAL, stringTransformer = { it.displayName })
     var uploadScale by slider(name = "Scale", def = 50f, description = SCALE_INFO, category = UPLOADING, subcategory = GENERAL, unit = "%", min = 10f, max = 100f, step = 5f)
@@ -302,11 +330,26 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
         hideIf(::shutterVolume) { !shutterSound }
         hideIf(::resetTitlePanorama) { titlePanorama.isEmpty() }
         hideIf(::leavePanoramaSize) { !leavePanorama || HighResRenderer.usesTiling }
-        addCallback(::metadataChat) { refreshHidden(); false }
-        addCallback(::holdForMenu) { refreshHidden(); false }
-        addCallback(::shutterSound) { refreshHidden(); false }
-        addCallback(::titlePanorama) { refreshHidden(); false }
-        addCallback(::leavePanorama) { refreshHidden(); false }
+        addCallback(::metadataChat) {
+            refreshHidden()
+            false
+        }
+        addCallback(::holdForMenu) {
+            refreshHidden()
+            false
+        }
+        addCallback(::shutterSound) {
+            refreshHidden()
+            false
+        }
+        addCallback(::titlePanorama) {
+            refreshHidden()
+            false
+        }
+        addCallback(::leavePanorama) {
+            refreshHidden()
+            false
+        }
     }
 
     init {
@@ -314,14 +357,23 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
             .forEach { hideIf(it) { !previewEnabled } }
         hideIf(::previewActions) { !previewEnabled || !previewHoverActions }
         listOf(::previewCopy, ::previewUpload, ::previewOpen, ::previewOpenFolder, ::previewDelete).forEach { hideIf(it) { true } }
-        addCallback(::previewEnabled) { refreshHidden(); false }
-        addCallback(::previewHoverActions) { refreshHidden(); false }
+        addCallback(::previewEnabled) {
+            refreshHidden()
+            false
+        }
+        addCallback(::previewHoverActions) {
+            refreshHidden()
+            false
+        }
     }
 
     init {
         listOf(::chatView, ::chatUpload, ::chatCopy, ::chatOpen, ::chatOpenFolder, ::chatDelete).forEach { hideIf(it) { true } }
         listOf(::chatActions, ::confirmChatDeletes, ::chatUploadLinks).forEach { hideIf(it) { screenshotMessage != ScreenshotMessage.CARD } }
-        addCallback(::screenshotMessage) { refreshHidden(); false }
+        addCallback(::screenshotMessage) {
+            refreshHidden()
+            false
+        }
     }
 
     init {
@@ -332,7 +384,10 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
 
     init {
         hideIf(::panoramaHideNametags) { panoramaHideEntities == PanoramaEntities.ALL }
-        addCallback(::panoramaHideEntities) { refreshHidden(); false }
+        addCallback(::panoramaHideEntities) {
+            refreshHidden()
+            false
+        }
     }
 
     val profiles: List<UploaderProfile>

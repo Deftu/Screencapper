@@ -1,0 +1,10 @@
+classTweaker v1 official
+
+accessible field net/minecraft/client/gui/components/ChatComponent allMessages Ljava/util/List;
+#? if >=1.21 {
+accessible method net/minecraft/client/gui/components/ChatComponent refreshTrimmedMessages ()V
+#?}
+#? if >=1.21 <1.21.11 {
+#accessible field com/mojang/blaze3d/platform/Window framebufferWidth I
+#accessible field com/mojang/blaze3d/platform/Window framebufferHeight I
+#?}

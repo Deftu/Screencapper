@@ -69,19 +69,25 @@ internal fun AddUploaderDialog(
 
     val problem = when (step) {
         UploaderPreset.DISCORD -> if (first.isBlank()) "" else UploaderPresets.discordProblem(first)
+
         UploaderPreset.IMMICH -> when {
             first.isBlank() -> ""
             else -> UploaderPresets.immichProblem(first) ?: if (second.isBlank()) "Enter an API key." else null
         }
+
         UploaderPreset.CUSTOM -> if (second.isBlank()) "" else null
+
         else -> null
     }
 
     fun pick(preset: UploaderPreset) {
         when (preset) {
             UploaderPreset.IMGUR -> onUseBuiltIn(UploaderProfile.IMGUR_ID)
+
             UploaderPreset.CATBOX -> onUseBuiltIn(UploaderProfile.CATBOX_ID)
+
             UploaderPreset.SXCU -> onImport()
+
             else -> {
                 first = ""
                 second = ""
@@ -197,7 +203,7 @@ private fun PickerSection(title: String, tiles: List<PickerTile>) {
 }
 
 @Composable
-private fun PickerCard(tile: PickerTile, modifier: Modifier) {
+private fun PickerCard(tile: PickerTile, modifier: Modifier = Modifier) {
     val theme = PolyTheme.current
     val spacing = theme.spacing
     Card(

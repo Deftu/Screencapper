@@ -1,5 +1,6 @@
 package dev.deftu.screencapper.screenshot.capture.compression
 
+import kotlin.math.abs
 enum class ImageFormat(val displayName: String, val extension: String, val contentType: String) {
     PNG("PNG", "png", "image/png"),
     JPEG("JPEG", "jpg", "image/jpeg"),
@@ -33,7 +34,7 @@ data class CompressionProfile(
 
     fun normalized(): CompressionProfile = copy(
         pngLevel = pngLevel.coerceIn(0, 9),
-        paletteColors = if (paletteColors <= 0) 0 else PALETTE_SIZES.minByOrNull { kotlin.math.abs(it - paletteColors) }!!,
+        paletteColors = if (paletteColors <= 0) 0 else PALETTE_SIZES.minBy { abs(it - paletteColors) },
         jpegQuality = jpegQuality.coerceIn(1, 100),
         resizePercent = resizePercent.coerceIn(1, 100),
         maxWidth = maxWidth.coerceAtLeast(0),

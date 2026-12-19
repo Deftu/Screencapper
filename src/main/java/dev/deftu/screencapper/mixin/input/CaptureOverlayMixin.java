@@ -15,7 +15,7 @@ import net.minecraft.client.gui.Hud;
 //?} else if >=1.21 {
 /*import net.minecraft.client.gui.Gui;
 *///?} else {
-/*import net.minecraft.client.render.GameRenderer;
+/*import net.minecraft.client.renderer.GameRenderer;
 *///?}
 //? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;

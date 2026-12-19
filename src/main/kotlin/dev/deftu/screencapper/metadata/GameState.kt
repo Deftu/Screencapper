@@ -1,16 +1,11 @@
 package dev.deftu.screencapper.metadata
 
-import dev.deftu.screencapper.mixin.ChatAccessor
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.components.ChatComponent
 import kotlin.math.floor
 
-//? if >=26.1 {
-import net.minecraft.client.multiplayer.chat.GuiMessage
-//?} else if >=1.21 {
-/*import net.minecraft.client.GuiMessage
-*///?} else {
-/*import net.minecraft.client.gui.ChatMessage
-import net.minecraft.util.math.BlockPos
+//? if <1.21 {
+/*import net.minecraft.core.BlockPos
 *///?}
 
 internal object GameState {
@@ -21,21 +16,16 @@ internal object GameState {
         if (minecraft.level == null) return null
         return server.worldData.levelName
         //?} else {
-        /*val server = minecraft.server ?: return null
-        if (minecraft.world == null) return null
+        /*val server = minecraft.singleplayerServer ?: return null
+        if (minecraft.level == null) return null
         return server.worldName
         *///?}
     }
 
     fun server(): Pair<String?, String?>? {
         val minecraft = Minecraft.getInstance()
-        //? if >=1.21 {
         if (minecraft.singleplayerServer != null) return null
         val server = minecraft.currentServer ?: return null
-        //?} else {
-        /*if (minecraft.server != null) return null
-        val server = minecraft.currentServerEntry ?: return null
-        *///?}
         return server.name to server.ip
     }
 
@@ -48,7 +38,7 @@ internal object GameState {
         /*return level.dimension().location().toString()
         *///?}
         //?} else {
-        /*val world = Minecraft.getInstance().world ?: return null
+        /*val world = Minecraft.getInstance().level ?: return null
         return when (world.dimension.id) {
             -1 -> "minecraft:the_nether"
             0 -> "minecraft:overworld"
@@ -66,18 +56,14 @@ internal object GameState {
         return level.getBiome(player.blockPosition()).registeredName
         //?} else {
         /*val player = minecraft.player ?: return null
-        val world = minecraft.world ?: return null
+        val world = minecraft.level ?: return null
         return world.getBiome(BlockPos(player))?.name
         *///?}
     }
 
     fun playerName(): String? {
         val minecraft = Minecraft.getInstance()
-        //? if >=1.21 {
         return minecraft.user.name
-        //?} else {
-        /*return minecraft.session.username
-        *///?}
     }
 
     fun coordinates(): String? {
@@ -87,27 +73,23 @@ internal object GameState {
 
     fun recentChat(count: Int): List<String> {
         if (count <= 0) return emptyList()
-        val messages = chat()?.`screencapper$messages`() ?: return emptyList()
+        val messages = chat().allMessages
         val lines = ArrayList<String>(minOf(count, messages.size))
         for (entry in messages) {
             if (lines.size >= count) break
-            //? if >=1.21 {
-            val text = (entry as? GuiMessage)?.content()?.string
-            //?} else {
-            /*val text = (entry as? ChatMessage)?.text?.string
-            *///?}
-            if (!text.isNullOrBlank()) lines += text
+            val text = entry.content().string
+            if (text.isNotBlank()) lines += text
         }
         lines.reverse()
         return lines
     }
 
-    private fun chat(): ChatAccessor? {
+    private fun chat(): ChatComponent {
         val gui = Minecraft.getInstance().gui
         //? if >=26.2 {
-        return gui.hud.chat as Any as? ChatAccessor
+        return gui.hud.chat
         //?} else {
-        /*return gui.chat as Any as? ChatAccessor
+        /*return gui.chat
         *///?}
     }
 }

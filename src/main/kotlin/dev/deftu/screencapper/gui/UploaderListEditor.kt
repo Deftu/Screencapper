@@ -57,7 +57,7 @@ import org.polyfrost.oneconfig.api.ui.v1.api.TinyFdApi
 import org.polyfrost.oneconfig.utils.v1.Multithreading
 
 @Composable
-fun UploaderListEditor(prop: Property<*>) {
+fun UploaderListEditor(prop: Property<*>, modifier: Modifier = Modifier) {
     var profiles by remember(prop) { mutableStateOf(ScreencapperConfig.profiles) }
     var defaultId by remember(prop) { mutableStateOf(ScreencapperConfig.defaultProfile.id) }
     var adding by remember(prop) { mutableStateOf(false) }
@@ -75,6 +75,7 @@ fun UploaderListEditor(prop: Property<*>) {
 
     fun commit(next: List<UploaderProfile>) {
         profiles = next
+        // This editor is only ever added to an option that holds a string
         @Suppress("UNCHECKED_CAST")
         (prop as Property<String>).set(ScreencapperConfig.encodeProfiles(next))
     }
@@ -95,7 +96,7 @@ fun UploaderListEditor(prop: Property<*>) {
 
     val shape = PolyTheme.current.shapes.medium
     Column(
-        Modifier
+        modifier
             .fillMaxWidth()
             .themedSurface(SurfaceKind.Field, shape = shape)
             .clip(shape),

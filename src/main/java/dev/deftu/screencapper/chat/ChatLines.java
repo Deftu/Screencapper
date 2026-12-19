@@ -1,21 +1,27 @@
 package dev.deftu.screencapper.chat;
 
 import dev.deftu.screencapper.MainThread;
-import dev.deftu.screencapper.mixin.ChatAccessor;
 import net.kyori.adventure.text.Component;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.ChatComponent;
 import org.polyfrost.oneconfig.api.platform.v1.Platform;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+//? if >=26.1 {
+import net.minecraft.client.multiplayer.chat.GuiMessage;
+//?} else {
+/*import net.minecraft.client.GuiMessage;
+*///?}
+
 public final class ChatLines {
     private static final int MAX_TRACKED = 256;
 
-    private static final Map<String, Object> entries = new LinkedHashMap<String, Object>(16, 0.75f, true) {
+    private static final Map<String, GuiMessage> entries = new LinkedHashMap<String, GuiMessage>(16, 0.75f, true) {
         @Override
-        protected boolean removeEldestEntry(Map.Entry<String, Object> eldest) {
+        protected boolean removeEldestEntry(Map.Entry<String, GuiMessage> eldest) {
             return size() > MAX_TRACKED;
         }
     };
@@ -31,7 +37,7 @@ public final class ChatLines {
 
     public static void post(String key, Component text) {
         MainThread.run(() -> {
-            Object added = display(text);
+            GuiMessage added = display(text);
             synchronized (entries) {
                 if (added != null) entries.put(key, added);
                 else entries.remove(key);
@@ -41,17 +47,17 @@ public final class ChatLines {
 
     public static void replace(String key, Component text) {
         MainThread.run(() -> {
-            Object previous;
+            GuiMessage previous;
             synchronized (entries) {
                 previous = entries.get(key);
             }
-            List<Object> messages = messages();
+            List<GuiMessage> messages = messages();
             if (previous == null || messages == null || indexOf(messages, previous) < 0) {
                 untrack(key);
                 return;
             }
 
-            Object fresh = display(text);
+            GuiMessage fresh = display(text);
             if (fresh == null) return;
 
             int index = indexOf(messages, previous);
@@ -70,11 +76,11 @@ public final class ChatLines {
 
     public static void remove(String key) {
         MainThread.run(() -> {
-            Object previous;
+            GuiMessage previous;
             synchronized (entries) {
                 previous = entries.remove(key);
             }
-            List<Object> messages = messages();
+            List<GuiMessage> messages = messages();
             if (previous == null || messages == null) return;
             int index = indexOf(messages, previous);
             if (index < 0) return;
@@ -83,18 +89,20 @@ public final class ChatLines {
         });
     }
 
-    private static Object display(Component text) {
-        List<Object> messages = messages();
-        Object head = messages == null || messages.isEmpty() ? null : messages.get(0);
+    // Nothing was added when the newest line is still the same instance
+    @SuppressWarnings("ReferenceEquality")
+    private static GuiMessage display(Component text) {
+        List<GuiMessage> messages = messages();
+        GuiMessage head = messages == null || messages.isEmpty() ? null : messages.get(0);
         //? if >=1.21 {
         Platform.compatibility().displayChatMessage(text);
         //?} else {
-        /*ChatAccessor chat = chat();
+        /*ChatComponent chat = chat();
         if (chat == null) return null;
-        ((net.minecraft.client.gui.chat.ChatGui) chat).addMessage(LegacyText.convert(text));
+        chat.addMessage(LegacyText.convert(text));
         *///?}
         if (messages == null || messages.isEmpty()) return null;
-        Object added = messages.get(0);
+        GuiMessage added = messages.get(0);
         return added == head ? null : added;
     }
 
@@ -104,30 +112,37 @@ public final class ChatLines {
         }
     }
 
-    private static int indexOf(List<Object> messages, Object target) {
+    // Two chat lines can be equal, so only the same instance is the tracked one
+    @SuppressWarnings("ReferenceEquality")
+    private static int indexOf(List<GuiMessage> messages, GuiMessage target) {
         for (int i = 0; i < messages.size(); i++) {
             if (messages.get(i) == target) return i;
         }
         return -1;
     }
 
-    private static List<Object> messages() {
-        ChatAccessor chat = chat();
-        return chat == null ? null : chat.screencapper$messages();
+    private static List<GuiMessage> messages() {
+        ChatComponent chat = chat();
+        return chat == null ? null : chat.allMessages;
     }
 
     private static void refresh() {
-        ChatAccessor chat = chat();
-        if (chat != null) chat.screencapper$refresh();
+        ChatComponent chat = chat();
+        if (chat == null) return;
+        //? if >=1.21 {
+        chat.refreshTrimmedMessages();
+        //?} else {
+        /*chat.rescaleChat();
+        *///?}
     }
 
-    private static ChatAccessor chat() {
+    private static ChatComponent chat() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.gui == null) return null;
         //? if >=26.2 {
-        return (ChatAccessor) minecraft.gui.hud.getChat();
+        return minecraft.gui.hud.getChat();
         //?} else {
-        /*return (ChatAccessor) minecraft.gui.getChat();
+        /*return minecraft.gui.getChat();
         *///?}
     }
 }

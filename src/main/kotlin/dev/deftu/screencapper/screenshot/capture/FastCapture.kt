@@ -1,5 +1,7 @@
 package dev.deftu.screencapper.screenshot.capture
 
+import dev.deftu.screencapper.screenshot.capture.compression.CompressionProfiles
+import java.io.OutputStream
 import dev.deftu.screencapper.Screencapper
 import dev.deftu.screencapper.config.ScreencapperConfig
 import dev.deftu.screencapper.gui.ScreenshotPreview
@@ -25,7 +27,7 @@ object FastCapture {
     private val reserved: MutableSet<String> = ConcurrentHashMap.newKeySet()
     private val FORMATS = listOf("png", "jpg", "jpeg")
 
-    private val coordinator =Executors.newSingleThreadExecutor(threads("Screencapper capture"))
+    private val coordinator = Executors.newSingleThreadExecutor(threads("Screencapper capture"))
     internal val encoderPool = Executors.newFixedThreadPool(encoderThreads, threads("Screencapper encoder"))
 
     @JvmStatic
@@ -111,7 +113,7 @@ object FastCapture {
         save(file, image.width, image.height, { image.argb }, {}, onDone, kind, metadata)
 
     private fun write(file: File, image: CapturedImage, kind: CaptureKind, metadata: Map<String, String>, override: CompressionProfile?) {
-        fun writeAtomically(target: File, encode: (java.io.OutputStream) -> Unit) {
+        fun writeAtomically(target: File, encode: (OutputStream) -> Unit) {
             val temp = File(target.parentFile, ".${target.name}.tmp")
             try {
                 BufferedOutputStream(Files.newOutputStream(temp.toPath()), 1 shl 16).use(encode)
@@ -125,12 +127,12 @@ object FastCapture {
             if (override != null) ImageCompressor.encode(image, override, metadata, out) else ScreenshotEncoding.encode(image, kind, metadata, out)
         }
 
-        val profile = override ?: dev.deftu.screencapper.screenshot.capture.compression.CompressionProfiles.forKind(kind)
+        val profile = override ?: CompressionProfiles.forKind(kind)
         if (profile.keepOriginal && !profile.isLossless) {
             runCatching {
                 val directory = File(file.parentFile, "original").apply { mkdirs() }
                 writeAtomically(File(directory, "${file.nameWithoutExtension}.png")) { out ->
-                    dev.deftu.screencapper.screenshot.capture.compression.ImageCompressor.encodeOriginal(image, metadata, out)
+                    ImageCompressor.encodeOriginal(image, metadata, out)
                 }
             }.onFailure { Screencapper.LOGGER.warn("Couldn't keep the original of {}", file.name, it) }
         }

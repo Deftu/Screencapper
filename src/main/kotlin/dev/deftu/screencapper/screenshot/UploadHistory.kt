@@ -160,15 +160,18 @@ object UploadHistory {
 
     private fun toJson(snapshot: Map<String, List<UploadRecord>>, seal: (DeletionRequest) -> DeletionRequest): JsonObject = JsonObject().apply {
         for ((name, list) in snapshot) {
-            add(name, JsonArray().apply {
-                list.forEach { record -> add(record.copy(deletion = record.deletion?.let(seal)).toJson()) }
-            })
+            add(
+                name,
+                JsonArray().apply {
+                    list.forEach { record -> add(record.copy(deletion = record.deletion?.let(seal)).toJson()) }
+                }
+            )
         }
     }
 
     private fun backup(file: File): File {
         val copy = File(file.parentFile, "${file.name}.bak")
-        runCatching { Files.copy(file.toPath(), copy.toPath(), StandardCopyOption.REPLACE_EXISTING) }
+        val _ = runCatching { Files.copy(file.toPath(), copy.toPath(), StandardCopyOption.REPLACE_EXISTING) }
         return copy
     }
 
