@@ -10,6 +10,7 @@ import net.minecraft.client.KeyboardHandler;
 //?} else {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.injection.At;
 import org.lwjgl.input.Keyboard;
 *///?}
@@ -33,7 +34,8 @@ public class KeyInputMixin {
         if (!CaptureInput.onKey(key, action)) original.call(window, key, scancode, action, modifiers);
     }
     *///?} else {
-    /*@WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Keyboard;next()Z", remap = false))
+    /*@AllowInjector.OriginalCall(reason = "A swallowed event moves on to the next one, the way the vanilla loop around this call does")
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Keyboard;next()Z", remap = false))
     private boolean screencapper$blockKeys(Operation<Boolean> original) {
         while (original.call()) {
             int action = !Keyboard.getEventKeyState() ? 0 : Keyboard.isRepeatEvent() ? 2 : 1;

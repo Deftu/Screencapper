@@ -31,3 +31,5 @@ run
 .DS_Store
 Thumbs.db
 .kotlin
+
+/versions/

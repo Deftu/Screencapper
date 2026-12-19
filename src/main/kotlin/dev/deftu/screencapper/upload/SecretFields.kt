@@ -19,8 +19,8 @@ object SecretFields {
     fun urlSecrets(url: String): List<UrlSecret> {
         val out = mutableListOf<UrlSecret>()
         USERINFO.find(url)?.groups?.get(1)?.let { out += UrlSecret("userinfo", it.range) }
-        WEBHOOK.find(url)?.let { match -> out += UrlSecret("webhook.${match.groupValues[1]}", match.groups[2]!!.range) }
-        IMGUR_DELETE.find(url)?.let { match -> out += UrlSecret("imgur.deletehash", match.groups[1]!!.range) }
+        WEBHOOK.find(url)?.let { match -> out += UrlSecret("webhook.${match.groupValues[1]}", match.range(2)) }
+        IMGUR_DELETE.find(url)?.let { match -> out += UrlSecret("imgur.deletehash", match.range(1)) }
         val queryStart = url.indexOf('?')
         if (queryStart >= 0) {
             val end = url.indexOf('#', queryStart).let { if (it < 0) url.length else it }
@@ -34,7 +34,7 @@ object SecretFields {
         if (!trimmed.startsWith('{') && !trimmed.startsWith('[')) return params(body, 0, body.length, "body.")
         return JSON_FIELD.findAll(body)
             .filter { isSecretName(it.groupValues[1]) }
-            .map { UrlSecret("body.${refName(it.groupValues[1])}", it.groups[2]!!.range) }
+            .map { UrlSecret("body.${refName(it.groupValues[1])}", it.range(2)) }
             .toList()
     }
 
@@ -66,6 +66,8 @@ object SecretFields {
     }
 
     fun refName(name: String): String = name.trim().map { if (it == '{' || it == '}' || it == ':' || it.isWhitespace()) '_' else it }.joinToString("")
+
+    private fun MatchResult.range(group: Int): IntRange = checkNotNull(groups[group]).range
 
     private fun decode(name: String): String = runCatching { URLDecoder.decode(name, Charsets.UTF_8) }.getOrDefault(name)
 }

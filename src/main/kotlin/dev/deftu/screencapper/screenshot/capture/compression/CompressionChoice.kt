@@ -16,6 +16,6 @@ enum class CompressionChoice(val label: String, val preset: CompressionProfile?)
         val FOR_UPLOADS: Array<CompressionChoice> = (listOf(AS_SAVED) + PRESETS + CUSTOM).toTypedArray()
 
         fun matching(profile: CompressionProfile): CompressionChoice? =
-            if (profile.isLossless) LOSSLESS else PRESETS.firstOrNull { it.preset!!.looksLike(profile) }
+            if (profile.isLossless) LOSSLESS else PRESETS.firstOrNull { it.preset?.looksLike(profile) == true }
     }
 }

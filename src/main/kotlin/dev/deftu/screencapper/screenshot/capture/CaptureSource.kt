@@ -8,9 +8,9 @@ import com.mojang.blaze3d.pipeline.RenderTarget
 import com.mojang.blaze3d.platform.NativeImage
 import net.minecraft.client.Screenshot
 //?} else {
-/*import net.minecraft.client.render.pipeline.RenderTarget
+/*import com.mojang.blaze3d.pipeline.RenderTarget
 import net.minecraft.client.render.platform.GLX
-import net.minecraft.client.render.platform.GlStateManager
+import com.mojang.blaze3d.platform.GlStateManager
 import org.lwjgl.BufferUtils
 import org.lwjgl.opengl.GL11
 import org.lwjgl.opengl.GL12
@@ -30,7 +30,7 @@ object CaptureSource {
         /*read(minecraft.mainRenderTarget, 1, sink)
         *///?} else {
         /*if (ArgentumFramebuffer.deferIfDirect { readMain(sink) }) return
-        read(minecraft.renderTarget, minecraft.width, minecraft.height, sink)
+        read(minecraft.mainRenderTarget, minecraft.width, minecraft.height, sink)
         *///?}
     }
 
@@ -46,8 +46,16 @@ object CaptureSource {
     }
 
     private fun deliver(image: NativeImage, sink: Sink) {
-        sink.accept(image.width, image.height, { image.makePixelArray() }, { image.close() })
+        sink.accept(image.width, image.height, { argb(image) }, { image.close() })
     }
+
+    //? if >=1.21.11 {
+    private fun argb(image: NativeImage): IntArray = image.pixels
+    //?} else {
+    /*// Every other getter on this version returns ABGR
+    @Suppress("DEPRECATION")
+    private fun argb(image: NativeImage): IntArray = image.makePixelArray()
+    *///?}
     //?} else {
     /*@JvmStatic
     fun read(target: RenderTarget, width: Int, height: Int, sink: Sink) {

@@ -123,16 +123,22 @@ internal fun FullscreenViewer(screenshot: Screenshot, list: List<Screenshot>, on
                 FullscreenFrame(screenshot, zoom, Modifier.fillMaxSize().padding(GUTTER), imageFocus)
                 if (previous != null) {
                     IconButton(
-                        "left-arrow", "Previous screenshot", { onNavigate(previous) },
+                        "left-arrow",
+                        "Previous screenshot",
+                        { onNavigate(previous) },
                         Modifier.align(Alignment.CenterStart).padding(spacing.l),
-                        style = IconButtonStyle.Overlay, size = ControlSize.Large,
+                        style = IconButtonStyle.Overlay,
+                        size = ControlSize.Large,
                     )
                 }
                 if (next != null) {
                     IconButton(
-                        "right-arrow", "Next screenshot", { onNavigate(next) },
+                        "right-arrow",
+                        "Next screenshot",
+                        { onNavigate(next) },
                         Modifier.align(Alignment.CenterEnd).padding(spacing.l),
-                        style = IconButtonStyle.Overlay, size = ControlSize.Large,
+                        style = IconButtonStyle.Overlay,
+                        size = ControlSize.Large,
                     )
                 }
                 Row(Modifier.align(Alignment.TopEnd).padding(spacing.l), horizontalArrangement = Arrangement.spacedBy(spacing.m)) {
@@ -152,7 +158,7 @@ internal fun FullscreenViewer(screenshot: Screenshot, list: List<Screenshot>, on
 }
 
 @Composable
-private fun FullscreenFrame(screenshot: Screenshot, zoom: ZoomState, modifier: Modifier, imageModifier: Modifier) {
+private fun FullscreenFrame(screenshot: Screenshot, zoom: ZoomState, modifier: Modifier = Modifier, imageModifier: Modifier = Modifier) {
     val loaded = rememberImageBitmap(screenshot.file.toPath(), FULLSCREEN_WIDTH)
     val size = rememberImageSize(screenshot)
     val aspect = loaded?.let { it.width.toFloat() / it.height } ?: size?.let { it.width.toFloat() / it.height } ?: (16f / 9f)
@@ -188,6 +194,6 @@ internal fun FocusOnResume(focus: FocusRequester, enabled: Boolean = true) {
     LaunchedEffect(resumes, enabled) {
         if (resumes == 0 || !enabled) return@LaunchedEffect
         repeat(FOCUS_SETTLE_FRAMES) { withFrameNanos { } }
-        runCatching { focus.requestFocus() }
+        val _ = runCatching { focus.requestFocus() }
     }
 }

@@ -53,7 +53,7 @@ object AutoCapture {
         //? if >=1.21 {
         return Minecraft.getInstance().getConnection()
         //?} else {
-        /*return Minecraft.getInstance().getNetworkHandler()
+        /*return Minecraft.getInstance().connection
         *///?}
     }
 
@@ -64,7 +64,7 @@ object AutoCapture {
         //?} else if >=1.21 {
         /*Screenshot.grab(minecraft.gameDirectory, minecraft.getMainRenderTarget()) { message: Component -> minecraft.execute { show(minecraft, message) } }
         *///?} else {
-        /*val message = Screenshot.take(minecraft.gameDir, minecraft.width, minecraft.height, minecraft.getRenderTarget())
+        /*val message = Screenshot.take(minecraft.gameDirectory, minecraft.width, minecraft.height, minecraft.mainRenderTarget)
         if (!LegacyChatSuppression.consume(message)) minecraft.gui.chat.addMessage(message)
         *///?}
     }

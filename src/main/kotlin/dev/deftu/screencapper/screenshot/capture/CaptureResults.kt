@@ -10,10 +10,10 @@ import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
 //?} else {
-/*import net.minecraft.text.ClickEvent
+/*import net.minecraft.network.chat.ClickEvent
 import net.minecraft.text.LiteralText
-import net.minecraft.text.Text
-import net.minecraft.text.TranslatableText
+import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.contents.TranslatableContents
 *///?}
 
 object CaptureResults {
@@ -55,18 +55,18 @@ object CaptureResults {
     }
     //?} else {
     /*@JvmStatic
-    fun success(file: File): Text {
+    fun success(file: File): Component {
         ScreenshotCapture.completed(file)
-        val name: Text = LiteralText(file.name)
+        val name: Component = LiteralText(file.name)
         name.style.clickEvent = ClickEvent(ClickEvent.Action.OPEN_FILE, file.absolutePath)
         name.style.setUnderlined(true)
-        return TranslatableText("screenshot.success", name)
+        return TranslatableContents("screenshot.success", name)
     }
 
     @JvmStatic
-    fun failure(error: Throwable): Text = TranslatableText("screenshot.failure", error.message.toString())
+    fun failure(error: Throwable): Component = TranslatableContents("screenshot.failure", error.message.toString())
 
-    private fun show(message: Text) {
+    private fun show(message: Component) {
         Minecraft.getInstance().gui?.chat?.addMessage(message)
     }
     *///?}

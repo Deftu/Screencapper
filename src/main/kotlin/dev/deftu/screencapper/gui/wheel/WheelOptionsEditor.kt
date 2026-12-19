@@ -49,7 +49,7 @@ import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 private fun storedOptions(): List<WheelOption> = WheelOptions.decode(ScreencapperConfig.wheelOptions)
 
 @Composable
-fun WheelOptionsEditor(prop: Property<*>) {
+fun WheelOptionsEditor(prop: Property<*>, modifier: Modifier = Modifier) {
     var options by remember(prop) { mutableStateOf(storedOptions()) }
     var written by remember(prop) { mutableStateOf(ScreencapperConfig.wheelOptions) }
     var expanded by remember(prop) { mutableStateOf<String?>(null) }
@@ -66,6 +66,7 @@ fun WheelOptionsEditor(prop: Property<*>) {
 
     fun store(json: String) {
         written = json
+        // This editor is only ever added to an option that holds a string
         @Suppress("UNCHECKED_CAST")
         (prop as Property<String>).set(json)
     }
@@ -85,7 +86,7 @@ fun WheelOptionsEditor(prop: Property<*>) {
     val spacing = theme.spacing
     val customWidth = ScreencapperConfig.highResWidth.toInt()
     val customHeight = ScreencapperConfig.highResHeight.toInt()
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.m)) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(spacing.m)) {
         options.forEachIndexed { index, option ->
             key(option.id) {
                 OptionCard(

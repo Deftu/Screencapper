@@ -1,12 +1,12 @@
 package dev.deftu.screencapper.gui
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.node.ModifierNodeElement
+import androidx.compose.ui.node.DelegatingNode
+import androidx.compose.ui.input.pointer.SuspendingPointerInputModifierNode
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.composed
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isPrimaryPressed
-import androidx.compose.ui.input.pointer.pointerInput
 import kotlin.math.hypot
 
 internal class DoubleClickDetector(private val timeoutMillis: Long, private val slop: Float) {
@@ -57,43 +57,60 @@ internal class TapTracker(private val slop: Float) {
     }
 }
 
-internal fun Modifier.onDoubleClick(onDoubleClick: () -> Unit): Modifier = composed {
-    val latest by rememberUpdatedState(onDoubleClick)
-    pointerInput(Unit) {
-        val detector = DoubleClickDetector(viewConfiguration.doubleTapTimeoutMillis, viewConfiguration.touchSlop)
-        awaitPointerEventScope {
-            while (true) {
-                val event = awaitPointerEvent()
-                if (event.type != PointerEventType.Press) continue
-                val change = event.changes.firstOrNull() ?: continue
-                if (!event.buttons.isPrimaryPressed) {
-                    detector.reset()
-                    continue
-                }
-                if (detector.press(change.uptimeMillis, change.position.x, change.position.y)) {
-                    change.consume()
-                    latest()
-                }
+internal fun Modifier.onDoubleClick(onDoubleClick: () -> Unit): Modifier = this then GestureElement(onDoubleClick, PointerInputScope::detectDoubleClicks)
+
+internal fun Modifier.onTap(onTap: () -> Unit): Modifier = this then GestureElement(onTap, PointerInputScope::detectTaps)
+
+private data class GestureElement(
+    private val onGesture: () -> Unit,
+    private val detect: suspend PointerInputScope.(() -> Unit) -> Unit,
+) : ModifierNodeElement<GestureNode>() {
+    override fun create() = GestureNode(onGesture, detect)
+
+    override fun update(node: GestureNode) {
+        node.onGesture = onGesture
+    }
+}
+
+private class GestureNode(var onGesture: () -> Unit, detect: suspend PointerInputScope.(() -> Unit) -> Unit) : DelegatingNode() {
+    init {
+        delegate(SuspendingPointerInputModifierNode { detect { onGesture() } })
+    }
+}
+
+private suspend fun PointerInputScope.detectDoubleClicks(onDoubleClick: () -> Unit) {
+    val detector = DoubleClickDetector(viewConfiguration.doubleTapTimeoutMillis, viewConfiguration.touchSlop)
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            if (event.type != PointerEventType.Press) continue
+            val change = event.changes.firstOrNull() ?: continue
+            if (!event.buttons.isPrimaryPressed) {
+                detector.reset()
+                continue
+            }
+            if (detector.press(change.uptimeMillis, change.position.x, change.position.y)) {
+                change.consume()
+                onDoubleClick()
             }
         }
     }
 }
 
-internal fun Modifier.onTap(onTap: () -> Unit): Modifier = composed {
-    val latest by rememberUpdatedState(onTap)
-    pointerInput(Unit) {
-        val tracker = TapTracker(viewConfiguration.touchSlop)
-        awaitPointerEventScope {
-            while (true) {
-                val event = awaitPointerEvent()
-                val change = event.changes.firstOrNull() ?: continue
-                when (event.type) {
-                    PointerEventType.Press -> if (event.buttons.isPrimaryPressed && !change.isConsumed) tracker.press(change.position.x, change.position.y)
-                    PointerEventType.Move -> tracker.move(change.position.x, change.position.y)
-                    PointerEventType.Release -> if (tracker.release() && !change.isConsumed) {
-                        change.consume()
-                        latest()
-                    }
+private suspend fun PointerInputScope.detectTaps(onTap: () -> Unit) {
+    val tracker = TapTracker(viewConfiguration.touchSlop)
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            val change = event.changes.firstOrNull() ?: continue
+            when (event.type) {
+                PointerEventType.Press -> if (event.buttons.isPrimaryPressed && !change.isConsumed) tracker.press(change.position.x, change.position.y)
+
+                PointerEventType.Move -> tracker.move(change.position.x, change.position.y)
+
+                PointerEventType.Release -> if (tracker.release() && !change.isConsumed) {
+                    change.consume()
+                    onTap()
                 }
             }
         }

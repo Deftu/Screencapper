@@ -44,8 +44,7 @@ object PanoramaLayout {
         return "${PathSanitizer.PANORAMAS}/" + PathSanitizer.segment(name).ifEmpty { SUFFIX }
     }
 
-    fun supersample(faceSize: Int, maxTextureSize: Int, canDownscale: Boolean): Int {
-        if (!canDownscale) return 1
+    fun supersample(faceSize: Int, maxTextureSize: Int): Int {
         val limit = minOf(maxOf(MAX_RENDER_SIDE, faceSize), maxTextureSize)
         return SUPERSAMPLES.firstOrNull { faceSize.toLong() * it <= limit } ?: 1
     }

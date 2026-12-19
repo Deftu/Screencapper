@@ -6,12 +6,12 @@ import org.spongepowered.asm.mixin.injection.At;
 
 //? if >=1.21 {
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
-import com.llamalad7.mixinextras.sugar.Local;
 //?} else {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 *///?}
 //? if >=26.2 {
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
@@ -32,9 +32,9 @@ import java.util.function.Consumer;
 /*import dev.deftu.screencapper.chat.LegacyChatSuppression;
 import dev.deftu.screencapper.screenshot.capture.FastCapture;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.input.Keyboard;
 import org.spongepowered.asm.mixin.Unique;
 import java.io.File;
@@ -55,24 +55,19 @@ public class ScreenshotKeyMixin {
         boolean holdable = key.getType() != InputConstants.Type.MOUSE;
         return !CaptureInput.onScreenshotKey(key.getValue(), holdable);
     }
-    //?} else if >=26.1 {
+    //?} else if >=1.21.11 {
     /*@WrapWithCondition(method = "keyPress", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Screenshot;grab(Ljava/io/File;Lcom/mojang/blaze3d/pipeline/RenderTarget;Ljava/util/function/Consumer;)V"))
-    private boolean screencapper$onScreenshotKey(File gameDirectory, RenderTarget target, Consumer<Component> callback, @Local(name = "event") KeyEvent event) {
-        return !CaptureInput.onScreenshotKey(event.key());
-    }
-    *///?} else if >=1.21.11 {
-    /*@WrapWithCondition(method = "keyPress", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Screenshot;grab(Ljava/io/File;Lcom/mojang/blaze3d/pipeline/RenderTarget;Ljava/util/function/Consumer;)V"))
-    private boolean screencapper$onScreenshotKey(File gameDirectory, RenderTarget target, Consumer<Component> callback, @Local(argsOnly = true) KeyEvent event) {
+    private boolean screencapper$onScreenshotKey(File gameDirectory, RenderTarget target, Consumer<Component> callback, long window, int action, KeyEvent event) {
         return !CaptureInput.onScreenshotKey(event.key());
     }
     *///?} else if >=1.21 {
     /*@WrapWithCondition(method = "keyPress", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Screenshot;grab(Ljava/io/File;Lcom/mojang/blaze3d/pipeline/RenderTarget;Ljava/util/function/Consumer;)V"))
-    private boolean screencapper$onScreenshotKey(File gameDirectory, RenderTarget target, Consumer<Component> callback, @Local(argsOnly = true, ordinal = 0) int key) {
+    private boolean screencapper$onScreenshotKey(File gameDirectory, RenderTarget target, Consumer<Component> callback, long window, int key) {
         return !CaptureInput.onScreenshotKey(key);
     }
     *///?} else {
-    /*@WrapOperation(method = "handleGuiKeyBindings", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Screenshot;take(Ljava/io/File;IILnet/minecraft/client/render/pipeline/RenderTarget;)Lnet/minecraft/text/Text;"))
-    private Text screencapper$onScreenshotKey(File gameDir, int width, int height, RenderTarget target, Operation<Text> original) {
+    /*@WrapOperation(method = "handleGuiKeyBindings", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Screenshot;take(Ljava/io/File;IILcom/mojang/blaze3d/pipeline/RenderTarget;)Lnet/minecraft/network/chat/Component;"))
+    private Component screencapper$onScreenshotKey(File gameDir, int width, int height, RenderTarget target, Operation<Component> original) {
         int key = Keyboard.getEventKey();
         boolean repeat = Keyboard.isRepeatEvent() && FastCapture.isActive();
         if (!repeat && !CaptureInput.onScreenshotKey(key, key != 0)) {
@@ -81,14 +76,14 @@ public class ScreenshotKeyMixin {
             if (!deferred) return original.call(gameDir, width, height, target);
         }
 
-        Text placeholder = new LiteralText("");
+        Component placeholder = new LiteralText("");
         LegacyChatSuppression.suppress(placeholder);
         return placeholder;
     }
 
     @Unique
-    private static void screencapper$takeVanilla(File gameDir, int width, int height, RenderTarget target, Operation<Text> original) {
-        Text message = original.call(gameDir, width, height, target);
+    private static void screencapper$takeVanilla(File gameDir, int width, int height, RenderTarget target, Operation<Component> original) {
+        Component message = original.call(gameDir, width, height, target);
         if (message != null && !LegacyChatSuppression.consume(message)) Minecraft.getInstance().gui.getChat().addMessage(message);
     }
     *///?}

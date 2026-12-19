@@ -6,23 +6,19 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-//? if >=1.21 {
 import net.minecraft.client.renderer.GameRenderer;
-//?} else {
-/*import net.minecraft.client.render.GameRenderer;
-*///?}
 
 //? if <1.21.11 {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import org.spongepowered.asm.mixin.Unique;
 *///?}
-//? if >=1.21 && <1.21.11 {
-/*import org.joml.Matrix4f;
-*///?}
-//? if <1.21 {
-/*import net.minecraft.client.render.FrustumData;
-*///?}
+   //? if >=1.21 && <1.21.11 {
+   /*import org.joml.Matrix4f;
+   *///?}
+   //? if <1.21 {
+   /*import net.minecraft.client.render.FrustumData;
+   *///?}
 
 @Mixin(GameRenderer.class)
 public class HighResGameRendererMixin {
@@ -79,7 +75,7 @@ public class HighResGameRendererMixin {
         return frustum;
     }
 
-    @WrapOperation(method = "setupGuiState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/platform/GlStateManager;ortho(DDDDDD)V"))
+    @WrapOperation(method = "setupGuiState", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/platform/GlStateManager;ortho(DDDDDD)V"))
     private void screencapper$tileHud(double left, double right, double bottom, double top, double near, double far, Operation<Void> original) {
         HighResRenderer.multiplyHudTile();
         original.call(left, right, bottom, top, near, far);

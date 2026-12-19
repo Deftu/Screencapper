@@ -102,9 +102,13 @@ private enum class PreviewAction(val label: String, val icon: String, val doneLa
 
 private class ActivePreview(val screenshot: Screenshot, val bitmap: ImageBitmap, val shownAt: Long) {
     @Volatile var pausedFor = 0L
+
     @Volatile var pausedSince = -1L
+
     @Volatile var dismissedAt = -1L
+
     @Volatile var feedback: PreviewAction? = null
+
     @Volatile var feedbackAt = 0L
 
     fun visibleMs(now: Long): Long {
@@ -222,11 +226,12 @@ internal object ScreenshotPreview {
         if (!ScreencapperConfig.previewEnabled) return
         val ticket = order.claim(screenshot.id, screenshot.modified, fromPixels = false) ?: return
         Multithreading.submit {
-            var image: BufferedImage? = null
-            for (attempt in 0 until 5) {
-                image = runCatching { screenshot.readImage() }.getOrNull()
-                if (image != null || !order.isCurrent(ticket)) break
+            fun read() = runCatching { screenshot.readImage() }.getOrNull()
+            var image = read()
+            var retries = 4
+            while (image == null && retries-- > 0 && order.isCurrent(ticket)) {
                 Thread.sleep(100)
+                image = read()
             }
             val bitmap = toBitmap(image ?: return@submit)
             order.commit(ticket) { active = ActivePreview(screenshot, bitmap, System.currentTimeMillis()) }
@@ -251,13 +256,18 @@ internal object ScreenshotPreview {
         }
         when (action) {
             PreviewAction.COPY -> ScreenshotActions.copy(screenshot) { if (it) done() }
+
             PreviewAction.UPLOAD -> ScreenshotActions.upload(screenshot) { if (it != null) done() }
+
             PreviewAction.OPEN -> ScreenshotActions.open(screenshot)
+
             PreviewAction.OPEN_FOLDER -> ScreenshotActions.openFolder(screenshot)
+
             PreviewAction.VIEW -> {
                 ScreenshotActions.openManager(screenshot)
                 preview.dismissedAt = System.currentTimeMillis()
             }
+
             PreviewAction.DELETE -> if (ScreenshotActions.delete(screenshot)) preview.dismissedAt = System.currentTimeMillis()
         }
     }

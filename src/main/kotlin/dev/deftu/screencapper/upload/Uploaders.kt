@@ -1,5 +1,6 @@
 package dev.deftu.screencapper.upload
 
+import java.util.Locale
 import com.google.gson.JsonElement
 import com.google.gson.JsonParser
 import dev.deftu.screencapper.ChatCards
@@ -37,7 +38,7 @@ import java.net.http.HttpRequest
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-class UploadException(message: String) : IOException(message)
+class UploadException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
 class UploadResult(val url: String, val deletion: DeletionRequest?)
 
@@ -84,7 +85,9 @@ object Uploaders {
 
     private fun problemOf(resolution: SecretRefs.Resolution, record: UploadRecord): String? = when (resolution) {
         is SecretRefs.Resolution.Ready -> null
+
         SecretRefs.Resolution.Missing -> "The uploader for this upload was removed, so it can't be deleted from ${record.uploaderName}."
+
         is SecretRefs.Resolution.Locked ->
             if (resolution.inProfile) "The uploader's saved secret can't be read, so this upload can't be deleted from ${record.uploaderName}. Re-enter it in the uploader settings, or remove the link."
             else "This upload's saved secret can't be read, so it can't be deleted from ${record.uploaderName}."
@@ -110,7 +113,9 @@ object Uploaders {
         val resolved = (resolution as? SecretRefs.Resolution.Ready)?.request
         if (resolved == null) {
             Notifications.send(
-                "Can't delete upload", problemOf(resolution, record).orEmpty(), NotificationType.ERROR,
+                "Can't delete upload",
+                problemOf(resolution, record).orEmpty(),
+                NotificationType.ERROR,
                 actions = listOf(NotificationAction("Remove link", primary = true) { removeLink(screenshot, record) }),
             )
             return
@@ -182,7 +187,7 @@ object Uploaders {
         }
     }
 
-    private fun formatMb(bytes: Long): String = "%.0f MB".format(java.util.Locale.ROOT, bytes / 1_000_000.0)
+    private fun formatMb(bytes: Long): String = "%.0f MB".format(Locale.ROOT, bytes / 1_000_000.0)
 
     private fun uploadToImgur(payload: Payload): UploadResult {
         val boundary = "----Screencapper${UUID.randomUUID().toString().replace("-", "")}"
@@ -322,7 +327,9 @@ object ResponseUrl {
         if (TOKEN.containsMatchIn(normalized)) return fill(normalized, body)
         val alternatives = normalized.split("||").map(String::trim).filter(String::isNotEmpty)
         val json = parse(body)
-        for (alternative in alternatives.dropLast(1)) runCatching { return valueAt(json, alternative) }
+        for (alternative in alternatives.dropLast(1)) {
+            val _ = runCatching { return valueAt(json, alternative) }
+        }
         return valueAt(json, alternatives.last())
     }
 

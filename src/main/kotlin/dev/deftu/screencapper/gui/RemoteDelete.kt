@@ -2,6 +2,7 @@
 
 package dev.deftu.screencapper.gui
 
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
 import dev.deftu.screencapper.config.DeletionKind
 import dev.deftu.screencapper.screenshot.Screenshot
@@ -16,7 +17,7 @@ import org.polyfrost.design.ui.components.IconButton
 import org.polyfrost.oneconfig.api.ui.v1.ExperimentalOneConfigUiApi
 
 @Composable
-fun RemoteDeleteButton(screenshot: Screenshot, record: UploadRecord) {
+fun RemoteDeleteButton(screenshot: Screenshot, record: UploadRecord, modifier: Modifier = Modifier) {
     val kind = record.deletion?.kind ?: DeletionKind.NONE
     val deleting = Uploaders.isDeleting(record)
     val host = record.uploaderName
@@ -64,6 +65,7 @@ fun RemoteDeleteButton(screenshot: Screenshot, record: UploadRecord) {
                 )
             }
         },
+        modifier,
         enabled = kind != DeletionKind.NONE && !deleting,
         size = ControlSize.Compact,
         danger = true,

@@ -100,7 +100,7 @@ object UserDataStore {
 
     private fun backup(file: File): File {
         val copy = File(file.parentFile, "${file.name}.bak")
-        runCatching { Files.copy(file.toPath(), copy.toPath(), StandardCopyOption.REPLACE_EXISTING) }
+        val _ = runCatching { Files.copy(file.toPath(), copy.toPath(), StandardCopyOption.REPLACE_EXISTING) }
         return copy
     }
 

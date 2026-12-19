@@ -90,13 +90,14 @@ object PanoramaRenderer {
         request.onRendered(error)
     }
 
+    // Each parameter is only read on some Minecraft versions
     @Suppress("UNUSED_PARAMETER")
     private fun bindMainTarget(bind: Boolean) {
         //? if >=1.21 && <1.21.11 {
         /*val target = Minecraft.getInstance().mainRenderTarget
         if (bind) target.bindWrite(true) else target.unbindWrite()
         *///?} else if <1.21 {
-        /*val target = Minecraft.getInstance().renderTarget
+        /*val target = Minecraft.getInstance().mainRenderTarget
         if (bind) target.bindWrite(true) else target.unbindWrite()
         *///?}
     }
@@ -122,6 +123,7 @@ object PanoramaRenderer {
         }
     }
 
+    // Each parameter is only read on some Minecraft versions
     @Suppress("UNUSED_PARAMETER")
     private fun renderFaces(request: Request, size: Int, view: View, partialTick: Float) {
         //? if >=1.21.11 {
@@ -130,7 +132,7 @@ object PanoramaRenderer {
         val target = mainTarget()
         val oldWidth = window.width
         val oldHeight = window.height
-        val factor = min(PanoramaLayout.supersample(size, HighResRenderer.maxTextureSize(), canDownscale()), request.maxSupersample)
+        val factor = min(PanoramaLayout.supersample(size, HighResRenderer.maxTextureSize()), request.maxSupersample)
         val side = size * factor
         try {
             enablePanoramicMode()
@@ -169,14 +171,6 @@ object PanoramaRenderer {
     }
 
     //? if >=1.21.11 {
-    private fun canDownscale(): Boolean {
-        //? if >=1.21.11 {
-        return true
-        //?} else {
-        /*return false
-        *///?}
-    }
-
     private fun mainTarget(): RenderTarget {
         //? if >=26.2 {
         return Minecraft.getInstance().gameRenderer.mainRenderTarget()
@@ -252,13 +246,14 @@ object PanoramaRenderer {
         return { action -> RenderSystem.recordRenderCall { action.run() } }
     }
     *///?} else if <1.21 {
-    /*@Suppress("UNUSED_PARAMETER")
+    /*// Only newer versions read the request
+    @Suppress("UNUSED_PARAMETER")
     private fun handBack(request: Request): (Runnable) -> Unit = MainThread::run
     *///?}
 
     //? if >=1.21 {
     private fun currentView(): View {
-        val player = Minecraft.getInstance().player!!
+        val player = checkNotNull(Minecraft.getInstance().player) { "There's no player to look from" }
         return View(player.yRot, player.xRot, player.yRotO, player.xRotO)
     }
 
@@ -290,24 +285,24 @@ object PanoramaRenderer {
     }
     //?} else {
     /*private fun currentView(): View {
-        val player = Minecraft.getInstance().player!!
-        return View(player.yaw, player.pitch, player.lastYaw, player.lastPitch)
+        val player = checkNotNull(Minecraft.getInstance().player) { "There's no player to look from" }
+        return View(player.yRot, player.xRot, player.yRotO, player.xRotO)
     }
 
     private fun look(yaw: Float, pitch: Float) {
         val player = Minecraft.getInstance().player ?: return
-        player.yaw = yaw
-        player.pitch = pitch
-        player.lastYaw = yaw
-        player.lastPitch = pitch
+        player.yRot = yaw
+        player.xRot = pitch
+        player.yRotO = yaw
+        player.xRotO = pitch
     }
 
     private fun restoreView(view: View) {
         val player = Minecraft.getInstance().player ?: return
-        player.yaw = view.yaw
-        player.pitch = view.pitch
-        player.lastYaw = view.yawO
-        player.lastPitch = view.pitchO
+        player.yRot = view.yaw
+        player.xRot = view.pitch
+        player.yRotO = view.yawO
+        player.xRotO = view.pitchO
     }
 
     private fun firstPerson(): () -> Unit {
@@ -317,6 +312,7 @@ object PanoramaRenderer {
         return { options.perspective = previous }
     }
 
+    // Each parameter is only read on some Minecraft versions
     @Suppress("UNUSED_PARAMETER")
     private fun setBlockOutline(render: Boolean) {}
     *///?}
