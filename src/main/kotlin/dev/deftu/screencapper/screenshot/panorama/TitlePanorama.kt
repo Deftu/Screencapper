@@ -36,10 +36,8 @@ import javax.imageio.ImageIO
 //? if >=1.21.11 {
 import net.minecraft.client.renderer.texture.MipmapStrategy
 import net.minecraft.resources.Identifier
-//?} else if >=1.21 {
+//?} else {
 /*import net.minecraft.resources.ResourceLocation as Identifier
-*///?} else {
-/*import net.minecraft.resource.Identifier
 *///?}
 
 object TitlePanorama {
@@ -262,7 +260,7 @@ object TitlePanorama {
 
     private fun restore() {
         val manager = Minecraft.getInstance().textureManager
-        FACES.forEach(manager::close)
+        FACES.forEach(manager::release)
     }
 
     private class FolderFace(id: Identifier, private val file: File, private var captured: BufferedImage?) : SimpleTexture(id) {

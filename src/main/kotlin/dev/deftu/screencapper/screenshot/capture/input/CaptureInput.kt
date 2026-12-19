@@ -217,12 +217,15 @@ object CaptureInput {
         if (gesture.active) {
             when (gesture.update(now, isHeld())) {
                 HoldGesture.Outcome.TAP -> settlePending(true)
+
                 HoldGesture.Outcome.HOLD -> {
                     val opened = openMenu()
                     settlePending(!opened)
                     if (!opened) gesture.reset()
                 }
+
                 HoldGesture.Outcome.RELEASED -> confirmMenu()
+
                 HoldGesture.Outcome.NONE -> {}
             }
         }
@@ -275,11 +278,14 @@ object CaptureInput {
     private fun run(option: WheelOption) {
         when (val shot = option.shot) {
             is WheelShot.HighRes -> customSize().let { (customWidth, customHeight) -> shot.size(customWidth, customHeight) }.let { (width, height) -> highRes(width, height, option) }
+
             is WheelShot.Timer -> {
                 timerOption = option
                 timerEndsAt = System.currentTimeMillis() + shot.seconds * 1_000L
             }
+
             WheelShot.Normal -> shoot(option)
+
             is WheelShot.Panorama -> panorama(shot.faceSize)
         }
     }
@@ -305,7 +311,9 @@ object CaptureInput {
 
     private fun unhide() {
         HiddenLayers.clear()
-        restoreHud?.let { runCatching { InputBridge.hudHidden = it } }
+        restoreHud?.let {
+            val _ = runCatching { InputBridge.hudHidden = it }
+        }
         restoreHud = null
     }
 
@@ -343,9 +351,11 @@ object CaptureInput {
         val profile = profileOf(option, CaptureKind.NORMAL)
         val file = fileFor(CaptureKind.NORMAL, profile, null)
         ShutterSound.play()
-        read(CaptureSource.Sink { width, height, pixels, release ->
-            FastCapture.save(file, width, height, pixels, release, { error -> CaptureResults.deliver(file, error) }, CaptureKind.NORMAL, metadata, profile)
-        })
+        read(
+            CaptureSource.Sink { width, height, pixels, release ->
+                FastCapture.save(file, width, height, pixels, release, { error -> CaptureResults.deliver(file, error) }, CaptureKind.NORMAL, metadata, profile)
+            }
+        )
     }
 
     private fun reset() {

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Now needs Fabric Loader 0.19.5 or newer, or 0.20.1 or newer on 26.4.
+
 ## [2.6.0] - 2026-12-18
 
 ### Changed
@@ -126,27 +130,39 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.1.2] - 2026-11-17
 
+### Changed
+
 - Updated to OneConfig 1.8.0.
 
 ## [2.1.1] - 2026-11-11
+
+### Changed
+
+- The capture wheel now uses your physical left and right mouse buttons when they're swapped in Windows.
+- The screenshot key can now be changed from Screencapper's settings, under Capture. It stays in sync with the key in Controls.
+
+### Fixed
 
 - Fixed a crash on launch on 1.8.9 when Mellow is installed.
 - Screencapper now works alongside other mods that change the same parts of the game, which should prevent similar crashes with other mods.
 - Fixed holding the screenshot key taking a burst of screenshots on 1.8.9 when a key repeat mod such as Keyyyyyyyy is installed.
 - Fixed high-res screenshots on 1.8.9 showing the full view in every tile when Argentum is installed.
-- The capture wheel now uses your physical left and right mouse buttons when they're swapped in Windows.
 - Quick taps of Escape or a number key in the capture wheel are no longer missed, and holding Escape no longer opens the pause menu after the wheel closes.
 - The capture wheel closes if a menu opens while it's showing.
-- The screenshot key can now be changed from Screencapper's settings, under Capture. It stays in sync with the key in Controls.
 
 ## [2.1.0] - 2026-11-10
 
-- Screenshots save much faster. The file is written in the background with a quicker PNG encoder, so the game no longer freezes for a second or more after you press the key.
+### Added
+
 - Hold the screenshot key to open a capture wheel. It takes high-res shots at 4K, 8K or a size you set, a shot with the HUD hidden, or a shot on a 3 second timer. Tapping the key still takes a normal screenshot.
 - High-res shots work on every supported version, including Vulkan on 26.2 and newer. On 1.21.4 and older they're rendered in tiles and still include the HUD and your hand.
 - Screenshots can be saved smaller with presets, from lossless PNG to small JPEGs. Normal shots, high-res shots and uploads each have their own setting, and Custom lets you choose the format, quality, colours and size. You can keep an untouched copy of every shot as well.
 - Screenshots can store when and where they were taken: the world or server, dimension, biome, and optionally your coordinates and recent chat. The Screenshots page can search all of it. Coordinates and chat are off by default, and uploads strip private details unless you allow them.
 - Catbox is now a built-in uploader. Files too big for a host are made smaller before uploading, and you can set a size limit for your own hosts.
+
+### Changed
+
+- Screenshots save much faster. The file is written in the background with a quicker PNG encoder, so the game no longer freezes for a second or more after you press the key.
 - The screenshot viewer now fits each screenshot exactly, and the film strip pages through your screenshots with arrows.
 - Settings are split into General, Capture, Chat, Uploading, Compression and Metadata.
 - Screencapper now refuses to load alongside Fabrishot, Screenshot Compression and Screenshot Message Enhancer, which conflict with it.
@@ -154,19 +170,102 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.0.1] - 2026-11-08
 
+### Fixed
+
 - Fixed the chat card's actions not being clickable on 1.8.9.
 - Copy link in the chat card now also works on 1.8.9.
 
 ## [2.0.0] - 2026-11-08
 
-- Screencapper now runs on OneConfig and needs it installed. All of its settings are in the OneConfig menu.
+### Added
+
 - Added a Screenshots page to the OneConfig sidebar, where you browse, search, sort, view, copy, upload, open and delete your screenshots, one at a time or in bulk.
+- You can set up several uploaders, pick a default and upload to any of them. Imgur is built in, any host that takes an image over HTTP works, and ShareX `.sxcu` files can be imported.
+- Added `/screencapper` and `/screenshots`.
+
+### Changed
+
+- Screencapper now runs on OneConfig and needs it installed. All of its settings are in the OneConfig menu.
 - The screenshot preview is now a HUD. Move, resize and style it in the OneConfig HUD editor. With chat open, hover it to copy, upload or delete, or click it to view the screenshot.
 - The chat message for a new screenshot is now a card showing its time, resolution and size, with its actions on a second line. Picking an uploader, confirming a delete and uploading all happen on that line instead of sending new messages.
-- You can set up several uploaders, pick a default and upload to any of them. Imgur is built in, any host that takes an image over HTTP works, and ShareX `.sxcu` files can be imported.
 - Every link a screenshot is uploaded to is remembered across restarts, and you can upload it again at any time.
 - Upload, copy and delete results now show as notifications.
-- Added `/screencapper` and `/screenshots`.
 - Settings from older versions, including your custom upload host, move over on first launch.
-- Supports Minecraft 1.21 to 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 and 26.1 to 26.3 on Fabric, and 1.8.9 on Ornithe. Minecraft 1.18.2 to 1.20.6 are no longer supported.
+- Supports Minecraft 1.21 to 1.21.1, 1.21.4, 1.21.5, 1.21.8, 1.21.10, 1.21.11 and 26.1 to 26.3 on Fabric, and 1.8.9 on Ornithe.
 - Screencapper is now licensed under AGPL-3.0-or-later.
+
+### Removed
+
+- Dropped support for Minecraft 1.18.2 to 1.20.6.
+
+## [1.4.5] - 2024-06-13
+
+### Added
+
+- Added support for Minecraft 1.21
+
+### Fixed
+
+- Screenshots are still saved when something goes wrong while handling them
+
+## [1.4.4] - 2024-06-04
+
+### Fixed
+
+- Fixed a crash on launch
+
+## [1.4.0] - 2024-06-04
+
+### Added
+
+- Added support for Minecraft 1.18.2 and 1.19.4 to 1.20.6
+- Added a Russian translation
+
+## [1.3.0] - 2023-08-25
+
+### Added
+
+- Added support for Minecraft 1.20.1
+
+### Changed
+
+- Screencapper now needs DeftuLib
+
+### Removed
+
+- Dropped support for Minecraft 1.18.2
+
+## [1.2.1] - 2022-09-10
+
+### Added
+
+- Added a Traditional Chinese translation
+
+## [1.2.0] - 2022-07-27
+
+### Added
+
+- Import `.sxcu` files to fill in your upload settings
+
+### Changed
+
+- More kinds of ShareX hosts work
+- New logo
+
+## [1.1.0] - 2022-07-26
+
+### Added
+
+- Options to turn off the chat message and automatic uploads
+- An option to copy screenshots to the clipboard automatically
+
+### Fixed
+
+- Fixed the delete and copy buttons in chat
+- Fixed a crash from missing bundled libraries
+
+## [1.0.0] - 2022-07-07
+
+### Added
+
+- First release

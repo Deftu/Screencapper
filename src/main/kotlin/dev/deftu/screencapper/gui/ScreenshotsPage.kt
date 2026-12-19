@@ -2,6 +2,9 @@
 
 package dev.deftu.screencapper.gui
 
+import javax.imageio.ImageIO
+import dev.deftu.screencapper.AppDispatchers
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -74,7 +77,6 @@ import dev.deftu.screencapper.screenshot.UploadRecord
 import dev.deftu.screencapper.screenshot.naming.RenameCheck
 import dev.deftu.screencapper.screenshot.naming.ScreenshotPaths
 import dev.deftu.screencapper.upload.UploaderProfile
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.polyfrost.compose.host.controller.ControllerButton
@@ -192,7 +194,7 @@ private fun ScreenshotManager() {
     val gridState = rememberLazyGridState()
     val listed by produceState<List<Screenshot>?>(null, revision) {
         while (true) {
-            val fresh = withContext(Dispatchers.IO) { ScreenshotLibrary.list() }
+            val fresh = withContext(AppDispatchers.io) { ScreenshotLibrary.list() }
             if (fresh != value) value = fresh
             delay(4000)
         }
@@ -204,7 +206,7 @@ private fun ScreenshotManager() {
     val search = remember(query) { SearchQuery.parse(query) }
     var filtered by remember { mutableStateOf<List<Screenshot>?>(null) }
     LaunchedEffect(all, sort, search, indexRevision, album, dataRevision) {
-        filtered = withContext(Dispatchers.Default) { filterAndSort(all, sort, search, album) }
+        filtered = withContext(AppDispatchers.default) { filterAndSort(all, sort, search, album) }
     }
     val shown = filtered.orEmpty()
     LaunchedEffect(all) {
@@ -212,7 +214,7 @@ private fun ScreenshotManager() {
     }
     LaunchedEffect(listed) {
         val present = listed?.mapTo(HashSet()) { it.id } ?: return@LaunchedEffect
-        withContext(Dispatchers.IO) { UserDataStore.clean(ScreenshotLibrary.directory, present) }
+        withContext(AppDispatchers.io) { UserDataStore.clean(ScreenshotLibrary.directory, present) }
     }
     LaunchedEffect(dataRevision) {
         val current = album ?: return@LaunchedEffect
@@ -220,7 +222,7 @@ private fun ScreenshotManager() {
     }
 
     ScreenshotsPage.organizing?.let { prompt ->
-        OrganizeDialog(prompt, onAlbumRenamed = { from, to -> if (album == from) album = to }) { ScreenshotsPage.organizing = null }
+        OrganizeDialog(prompt, onAlbumRename = { from, to -> if (album == from) album = to }) { ScreenshotsPage.organizing = null }
     }
 
     LaunchedEffect(ScreenshotsPage.pendingFocus) {
@@ -249,7 +251,7 @@ private fun ScreenshotManager() {
         ScreenshotEditor(
             target,
             onClose = { ScreenshotsPage.editing = null },
-            onSaved = { copy ->
+            onSave = { copy ->
                 ScreenshotsPage.editing = null
                 lastEdited = copy
                 viewing = copy.id
@@ -272,7 +274,7 @@ private fun ScreenshotManager() {
         Modifier
             .fillMaxSize()
             .controllerShortcut(ControllerButton.START, "screencapper.controller.selection_actions", "Selection actions", canReachBar, requireFocus = false) {
-                runCatching { barFocus.requestFocus() }
+                val _ = runCatching { barFocus.requestFocus() }
             },
     ) {
         Column(Modifier.fillMaxSize().padding(start = spacing.xxl, end = spacing.xxl, top = spacing.l)) {
@@ -315,7 +317,9 @@ private fun filterAndSort(all: List<Screenshot>, sort: SortMode, search: SearchQ
         val fields = MetadataIndex.fields(screenshot.id).orEmpty()
         search.matches(
             SearchEntry(
-                screenshot.id, fields, takenOn(screenshot, fields),
+                screenshot.id,
+                fields,
+                takenOn(screenshot, fields),
                 tags = UserDataStore.tagsOf(screenshot.id),
                 albums = UserDataStore.albumsOf(screenshot.id),
                 note = UserDataStore.noteOf(screenshot.id),
@@ -373,7 +377,9 @@ private fun Toolbar(
             Text(countLabel(shownCount, all.size), Modifier, theme.textColor, PolyTheme.typography.label)
             Text(
                 listOfNotNull(sizeLabel(totalBytes), uploadedCount.takeIf { it > 0 }?.let { "$it uploaded" }).joinToString(" · "),
-                Modifier, theme.textColorSecondary, PolyTheme.typography.caption,
+                Modifier,
+                theme.textColorSecondary,
+                PolyTheme.typography.caption,
             )
         }
         Spacer(Modifier.width(theme.spacing.xs))
@@ -496,7 +502,7 @@ private fun ScreenshotTile(screenshot: Screenshot, selected: Boolean, selecting:
         },
         tags = { MetadataBadges(metadata, overImage = true) },
     ) {
-        ScreenshotImage(screenshot, THUMBNAIL_WIDTH, Modifier.fillMaxSize(), ContentScale.Crop)
+        ScreenshotImage(screenshot, THUMBNAIL_WIDTH, ContentScale.Crop, Modifier.fillMaxSize())
     }
 }
 
@@ -504,12 +510,12 @@ private fun screenshotMenu(screenshot: Screenshot, onView: (() -> Unit)? = null,
     val uploaded = UploadHistory.latestLink(screenshot) != null
     val uploading = ScreenshotActions.isUploading(screenshot)
     return listOfNotNull(
-        onView?.let { MenuAction("View", it,icon = "maximise") },
-        MenuAction("Open", {ScreenshotActions.open(screenshot) }, icon = "external-link"),
-        onSelect?.let { MenuAction(if (selected) "Deselect" else "Select", it,icon = "tick") },
+        onView?.let { MenuAction("View", it, icon = "maximise") },
+        MenuAction("Open", { ScreenshotActions.open(screenshot) }, icon = "external-link"),
+        onSelect?.let { MenuAction(if (selected) "Deselect" else "Select", it, icon = "tick") },
         MenuSeparator,
-        MenuAction("Copy", {ScreenshotActions.copy(screenshot) }, icon = "copy"),
-        if (uploaded) MenuAction("Copy link", {ScreenshotActions.copyLink(screenshot) }, icon = "clipboard") else null,
+        MenuAction("Copy", { ScreenshotActions.copy(screenshot) }, icon = "copy"),
+        if (uploaded) MenuAction("Copy link", { ScreenshotActions.copyLink(screenshot) }, icon = "clipboard") else null,
         MenuAction(
             if (uploaded) "Upload again" else "Upload",
             { ScreenshotActions.upload(screenshot) },
@@ -521,7 +527,7 @@ private fun screenshotMenu(screenshot: Screenshot, onView: (() -> Unit)? = null,
         MenuAction("Rename", { ScreenshotsPage.renaming = screenshot }, icon = "text-input", enabled = !uploading),
         MenuAction("Show in folder", { ScreenshotActions.openFolder(screenshot) }, icon = "folder"),
         MenuSeparator,
-        MenuAction("Delete", {confirmDelete(screenshot, onDeleted) }, icon = "trash", danger = true),
+        MenuAction("Delete", { confirmDelete(screenshot, onDeleted) }, icon = "trash", danger = true),
     )
 }
 
@@ -535,7 +541,7 @@ private fun confirmDelete(screenshot: Screenshot, onDeleted: () -> Unit = {}) {
 }
 
 @Composable
-private fun SelectionActions(selected: List<Screenshot>, onClear: () -> Unit) {
+private fun RowScope.SelectionActions(selected: List<Screenshot>, onClear: () -> Unit) {
     for (action in selectionActions(selected.size)) {
         if (action == SelectionAction.DELETE) {
             AddToAlbumButton(selected)
@@ -543,7 +549,9 @@ private fun SelectionActions(selected: List<Screenshot>, onClear: () -> Unit) {
         }
         when (action) {
             SelectionAction.COPY -> TextButton("Copy", "copy", { ScreenshotActions.copyAll(selected) })
+
             SelectionAction.UPLOAD -> TextButton("Upload", "upload", { selected.forEach { ScreenshotActions.upload(it) } }, style = ControlStyle.Primary)
+
             SelectionAction.DELETE -> TextButton("Delete", "trash", {
                 val count = selected.size
                 Confirm.ask(
@@ -590,7 +598,7 @@ private fun addToAlbum(ids: List<String>, album: String) {
 private fun splitTags(text: String): List<String> = text.split(',').map(UserData::clean).filter { it.isNotEmpty() }
 
 @Composable
-private fun OrganizeDialog(prompt: OrganizePrompt, onAlbumRenamed: (String, String) -> Unit, onDone: () -> Unit) {
+private fun OrganizeDialog(prompt: OrganizePrompt, onAlbumRename: (String, String) -> Unit, onDone: () -> Unit) {
     key(prompt) {
         when (prompt) {
             is OrganizePrompt.NewAlbum -> TextPromptDialog(
@@ -611,11 +619,12 @@ private fun OrganizeDialog(prompt: OrganizePrompt, onAlbumRenamed: (String, Stri
                 placeholder = "Album name",
                 confirmIcon = "plus",
             )
+
             is OrganizePrompt.RenameAlbum -> TextPromptDialog(
                 title = "Rename album",
                 initial = prompt.album,
                 onConfirm = { name ->
-                    if (UserDataStore.renameAlbum(prompt.album, name)) onAlbumRenamed(prompt.album, UserData.clean(name))
+                    if (UserDataStore.renameAlbum(prompt.album, name)) onAlbumRename(prompt.album, UserData.clean(name))
                     onDone()
                 },
                 onDismiss = onDone,
@@ -624,6 +633,7 @@ private fun OrganizeDialog(prompt: OrganizePrompt, onAlbumRenamed: (String, Stri
                 placeholder = "Album name",
                 confirmIcon = "text-input",
             )
+
             is OrganizePrompt.AddTags -> TextPromptDialog(
                 title = if (prompt.ids.size == 1) "Tag screenshot" else "Tag ${prompt.ids.size} screenshots",
                 initial = "",
@@ -664,7 +674,7 @@ private fun Viewer(screenshot: Screenshot, list: List<Screenshot>, onNavigate: (
                     onIndexChange = { at -> list.getOrNull(at)?.let(onNavigate) },
                     modifier = Modifier.weight(1f).fillMaxWidth().controllerZoom(zoom, onPress = { fullscreen = true }).focusRequester(stageFocus),
                     onDismiss = onClose,
-                    thumbnail = { at -> ScreenshotImage(list[at], THUMBNAIL_WIDTH, Modifier.fillMaxSize(), ContentScale.Crop) },
+                    thumbnail = { at -> ScreenshotImage(list[at], THUMBNAIL_WIDTH, ContentScale.Crop, Modifier.fillMaxSize()) },
                     thumbnailLabel = { at -> list[at].file.nameWithoutExtension },
                     itemKey = { at -> list[at].id },
                     tileModifier = { at ->
@@ -675,12 +685,12 @@ private fun Viewer(screenshot: Screenshot, list: List<Screenshot>, onNavigate: (
                     filmstripNextLabel = "Later screenshots",
                 ) { at ->
                     val shown = list.getOrNull(at) ?: screenshot
-                    ViewerFrame(shown, zooms[shown.file], onMaximize = { fullscreen = true }, Modifier.contextMenu { screenshotMenu(shown, onDeleted = { if (shown.id == screenshot.id) (next ?: previous)?.let(onNavigate) ?: onClose() }) })
+                    ViewerFrame(shown, zooms[shown.file], onMaximize = { fullscreen = true }, imageModifier = Modifier.contextMenu { screenshotMenu(shown, onDeleted = { if (shown.id == screenshot.id) (next ?: previous)?.let(onNavigate) ?: onClose() }) })
                 }
             }
         },
         detail = {
-            DetailsPanel(screenshot, onDeleted = {
+            DetailsPanel(screenshot, onDelete = {
                 val fallback = next ?: previous
                 if (fallback != null) onNavigate(fallback) else onClose()
             })
@@ -703,21 +713,23 @@ private fun Viewer(screenshot: Screenshot, list: List<Screenshot>, onNavigate: (
 }
 
 @Composable
-private fun ViewerFrame(screenshot: Screenshot, zoom: ZoomState, onMaximize: () -> Unit, modifier: Modifier = Modifier) {
+private fun ViewerFrame(screenshot: Screenshot, zoom: ZoomState, onMaximize: () -> Unit, modifier: Modifier = Modifier, imageModifier: Modifier = Modifier) {
     val loaded = rememberImageBitmap(screenshot.file.toPath(), VIEWER_WIDTH)
     val size = rememberImageSize(screenshot)
     val aspect = loaded?.let { it.width.toFloat() / it.height } ?: size?.let { it.width.toFloat() / it.height } ?: 16f / 9f
-    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val frameWidth = minOf(maxWidth, maxHeight * aspect)
         Box(
-            modifier
+            imageModifier
                 .size(frameWidth, frameWidth / aspect)
                 .themedSurface(SurfaceKind.Card)
                 .onDoubleClick(onMaximize),
         ) {
             ZoomableImage(screenshot.file, size, intArrayOf(VIEWER_WIDTH), Modifier.fillMaxSize(), zoom, doubleClickZooms = false)
             IconButton(
-                "maximise", "Full screen", onMaximize,
+                "maximise",
+                "Full screen",
+                onMaximize,
                 Modifier.align(Alignment.TopEnd).padding(PolyTheme.current.spacing.m),
                 style = IconButtonStyle.Overlay,
             )
@@ -726,8 +738,8 @@ private fun ViewerFrame(screenshot: Screenshot, zoom: ZoomState, onMaximize: () 
 }
 
 private fun imageSize(screenshot: Screenshot): IntSize? = runCatching {
-    javax.imageio.ImageIO.createImageInputStream(screenshot.file).use { stream ->
-        val reader = javax.imageio.ImageIO.getImageReaders(stream ?: return null).asSequence().firstOrNull() ?: return null
+    ImageIO.createImageInputStream(screenshot.file).use { stream ->
+        val reader = ImageIO.getImageReaders(stream ?: return null).asSequence().firstOrNull() ?: return null
         try {
             reader.input = stream
             IntSize(reader.getWidth(0), reader.getHeight(0))
@@ -740,7 +752,7 @@ private fun imageSize(screenshot: Screenshot): IntSize? = runCatching {
 private val DETAILS_WIDTH = 300.dp
 
 @Composable
-private fun DetailsPanel(screenshot: Screenshot, onDeleted: () -> Unit) {
+private fun DetailsPanel(screenshot: Screenshot, onDelete: () -> Unit) {
     val theme = PolyTheme.current
     val revision = ScreenshotLibrary.revision
     val links = remember(revision, screenshot.id) { UploadHistory.of(screenshot) }
@@ -778,7 +790,7 @@ private fun DetailsPanel(screenshot: Screenshot, onDeleted: () -> Unit) {
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
                         TextButton("Rename", "text-input", { ScreenshotsPage.renaming = screenshot }, Modifier.weight(1f), enabled = !uploading, fillWidth = true)
-                        TextButton("Delete", "trash", { confirmDelete(screenshot, onDeleted) }, Modifier.weight(1f), style = ControlStyle.Danger, fillWidth = true)
+                        TextButton("Delete", "trash", { confirmDelete(screenshot, onDelete) }, Modifier.weight(1f), style = ControlStyle.Danger, fillWidth = true)
                     }
                 }
             }
@@ -861,7 +873,9 @@ private fun TagEditor(screenshot: Screenshot) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing.xs), verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
                 for (tag in tags) {
                     Chip(
-                        tag, false, { UserDataStore.removeTag(screenshot.id, tag) },
+                        tag,
+                        false,
+                        { UserDataStore.removeTag(screenshot.id, tag) },
                         size = ControlSize.Compact,
                         contentDescription = "Remove tag $tag",
                         trailing = { Icon("close", null, Modifier.size(ChipDefaults.iconSize(ControlSize.Compact)), tint = theme.textColorSecondary) },
@@ -1018,7 +1032,7 @@ private fun LinkRow(screenshot: Screenshot, link: UploadRecord) {
 }
 
 @Composable
-internal fun ScreenshotImage(screenshot: Screenshot, width: Int, modifier: Modifier, scale: ContentScale, background: Boolean = true) {
+internal fun ScreenshotImage(screenshot: Screenshot, width: Int, scale: ContentScale, modifier: Modifier = Modifier, background: Boolean = true) {
     val theme = PolyTheme.current
     val bitmap = rememberImageBitmap(screenshot.file.toPath(), width)
     val fade by animateFloatAsState(if (bitmap != null) 1f else 0f)
@@ -1030,7 +1044,7 @@ internal fun ScreenshotImage(screenshot: Screenshot, width: Int, modifier: Modif
 @Composable
 internal fun rememberImageSize(screenshot: Screenshot): IntSize? =
     produceState<IntSize?>(null, screenshot.id, screenshot.modified) {
-        value = withContext(Dispatchers.IO) { imageSize(screenshot) }
+        value = withContext(AppDispatchers.io) { imageSize(screenshot) }
     }.value
 
 @Composable

@@ -46,6 +46,7 @@
             }
         ]
     },
+    "accessWidener": "screencapper.ct",
     "mixins": [
         "screencapper.mixins.json"
     ],
@@ -55,7 +56,7 @@
         "java": ">=${java_version}",
         "fabric-language-kotlin": "*",
         "oneconfigv1": ">=${oneconfig_version}",
-        "polycompose": ">=3.0.0"
+        "polycompose": ">=3.2.1"
     },
     "breaks": {
         "screenshotmessageenhancer": "*",

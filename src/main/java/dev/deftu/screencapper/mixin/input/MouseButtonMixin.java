@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.Unique;
 //?} else {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.injection.At;
 import org.lwjgl.input.Mouse;
 *///?}
@@ -48,7 +49,8 @@ public class MouseButtonMixin {
         return true;
     }
     //?} else {
-    /*@WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Mouse;next()Z", remap = false))
+    /*@AllowInjector.OriginalCall(reason = "A swallowed event moves on to the next one, the way the vanilla loop around this call does")
+    @WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lorg/lwjgl/input/Mouse;next()Z", remap = false))
     private boolean screencapper$clickWheel(Operation<Boolean> original) {
         while (original.call()) {
             if (!CaptureInput.blocksInput()) return true;

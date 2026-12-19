@@ -5,11 +5,7 @@ import dev.deftu.screencapper.screenshot.capture.input.HiddenLayers;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-//? if >=1.21 {
 import net.minecraft.client.renderer.GameRenderer;
-//?} else {
-/*import net.minecraft.client.render.GameRenderer;
-*///?}
 //? if >=26.3 {
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -47,7 +43,7 @@ public class HideHandMixin {
         return !HiddenLayers.hidesHand();
     }
     *///?} else {
-    /*@WrapWithCondition(method = "render(IFJ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/GameRenderer;renderItemInHand(FI)V"))
+    /*@WrapWithCondition(method = "render(IFJ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(FI)V"))
     private boolean screencapper$hideHand(GameRenderer renderer, float partialTick, int anaglyphPass) {
         return !HiddenLayers.hidesHand();
     }

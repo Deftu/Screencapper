@@ -5,27 +5,5 @@
   "package": "dev.deftu.screencapper.mixin",
   "injectors": {
     "defaultRequire": 1
-  },
-  "client": [
-    "AdvancementEarnedMixin",
-    "ChatAccessor",
-    "ChatMixin",
-    "capture.HideChatMixin",
-    "capture.HideHandMixin",
-    "ScreenshotMixin",
-    "highres.HighResGameRendererMixin",
-    "highres.HighResWindowAccessor",
-    "highres.HighResWindowMixin",
-    "input.CaptureOverlayMixin",
-    "input.KeyInputMixin",
-    "input.MouseButtonMixin",
-    "input.MouseMoveMixin",
-    "input.ScreenOverlayMixin",
-    "input.ScreenshotKeyMixin",
-    "panorama.HideEntitiesMixin",
-    "panorama.HideNametagsMixin",
-    "panorama.LeaveWorldMixin",
-    "panorama.LeaveWorldTasksMixin",
-    "panorama.PanoramaGameRendererMixin"
-  ]
+  }
 }

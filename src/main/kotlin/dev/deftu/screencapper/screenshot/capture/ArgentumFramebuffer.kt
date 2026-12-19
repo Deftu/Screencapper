@@ -18,14 +18,12 @@ object ArgentumFramebuffer {
         *///?}
     }
 
-    @JvmStatic
+    //? if <1.21 {
+    /*@JvmStatic
     fun deferIfDirect(task: Runnable): Boolean {
-        //? if <1.21 {
-        /*if (!available || !MainFramebuffer.isRenderingDirect()) return false
+        if (!available || !MainFramebuffer.isRenderingDirect()) return false
         MainFramebuffer.runAfterFramebufferFrame(task)
         return true
-        *///?} else {
-        return false
-        //?}
     }
+    *///?}
 }

@@ -31,6 +31,8 @@ internal object PanoramaShot {
         var failed = false
         var saving = false
         var shownAs: String? = null
+
+        fun face(index: Int): Face = checkNotNull(faces[index]) { "Panorama face $index is missing" }
     }
 
     fun start(faceSize: Int): Boolean {
@@ -99,7 +101,7 @@ internal object PanoramaShot {
     private fun showOnTitle(session: Session) {
         try {
             val id = PanoramaFolder.idOf(ScreenshotLibrary.directory, session.folder) ?: return
-            val size = session.faces[0]!!.width
+            val size = session.face(0).width
             val pixels = PanoramaLayout.FACES.indices.map { index -> readInPlace(session, index) }
             if (TitlePanorama.showLeave(id, session.folder, size, pixels)) session.shownAs = id
         } catch (e: Throwable) {
@@ -108,7 +110,7 @@ internal object PanoramaShot {
     }
 
     private fun readInPlace(session: Session, index: Int): IntArray {
-        val face = session.faces[index]!!
+        val face = session.face(index)
         val pixels = try {
             face.pixels.get()
         } catch (e: Throwable) {
@@ -137,9 +139,9 @@ internal object PanoramaShot {
         session.saving = true
         val remaining = AtomicInteger(PanoramaLayout.FACES.size)
         val firstError = AtomicReference<Throwable?>()
-        val faceSize = session.faces[0]!!.width
+        val faceSize = session.face(0).width
         for (index in PanoramaLayout.FACES.indices) {
-            val face = session.faces[index]!!
+            val face = session.face(index)
             session.faces[index] = null
             val file = FastCapture.reserve(session.folder, PanoramaLayout.FACES[index].fileName.substringBeforeLast('.'), "png")
             FastCapture.save(file, face.width, face.height, face.pixels, face.release, { error ->

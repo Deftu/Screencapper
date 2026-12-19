@@ -1,5 +1,6 @@
 package dev.deftu.screencapper.metadata
 
+import java.io.ByteArrayOutputStream
 import java.io.BufferedInputStream
 import java.io.DataInputStream
 import java.io.EOFException
@@ -48,7 +49,9 @@ object PngText {
         val rest = keywordEnd + 1
         return when (type) {
             "tEXt" -> keyword to String(body, rest, body.size - rest, Charsets.ISO_8859_1)
+
             "zTXt" -> keyword to String(inflate(body, rest + 1), Charsets.ISO_8859_1)
+
             else -> {
                 val compressed = body[rest].toInt() == 1
                 val languageEnd = body.indexOf(0, rest + 2)
@@ -63,7 +66,7 @@ object PngText {
 
     private fun inflate(body: ByteArray, from: Int): ByteArray =
         InflaterInputStream(body.inputStream(from, body.size - from)).use { input ->
-            val out = java.io.ByteArrayOutputStream()
+            val out = ByteArrayOutputStream()
             val buffer = ByteArray(8192)
             while (true) {
                 val read = input.read(buffer)

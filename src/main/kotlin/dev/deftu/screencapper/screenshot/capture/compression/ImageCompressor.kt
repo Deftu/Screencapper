@@ -1,5 +1,6 @@
 package dev.deftu.screencapper.screenshot.capture.compression
 
+import kotlin.math.ceil
 import dev.deftu.screencapper.screenshot.capture.CapturedImage
 import dev.deftu.screencapper.screenshot.capture.FastCapture
 import dev.deftu.screencapper.screenshot.capture.PngEncoder
@@ -44,7 +45,9 @@ object ImageCompressor {
     fun targetSize(width: Int, height: Int, profile: CompressionProfile, extraScale: Double = 1.0): Pair<Int, Int> {
         var scale = when (profile.resize) {
             ResizeMode.NONE -> 1.0
+
             ResizeMode.PERCENT -> profile.resizePercent.coerceIn(1, 100) / 100.0
+
             ResizeMode.MAX_SIZE -> {
                 var fit = 1.0
                 if (profile.maxWidth > 0) fit = minOf(fit, profile.maxWidth.toDouble() / width)
@@ -127,7 +130,7 @@ object ImageCompressor {
             val from = i * ratio
             val to = minOf(sourceSize.toDouble(), (i + 1) * ratio)
             val first = from.toInt()
-            val last = minOf(sourceSize - 1, kotlin.math.ceil(to).toInt() - 1).coerceAtLeast(first)
+            val last = minOf(sourceSize - 1, ceil(to).toInt() - 1).coerceAtLeast(first)
             val weights = FloatArray(last - first + 1) { k ->
                 val pixel = first + k
                 val covered = minOf(to, pixel + 1.0) - maxOf(from, pixel.toDouble())

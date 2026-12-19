@@ -9,8 +9,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 //?} else {
-/*import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.entity.Entity;
+/*import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.world.entity.Entity;
 *///?}
 //? if >=1.21.11 {
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -44,7 +44,7 @@ public class HideNametagsMixin {
         return !HiddenLayers.hidesNametags();
     }
     *///?} else {
-    /*@WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/entity/EntityRenderer;renderNameTag(Lnet/minecraft/entity/Entity;DDD)V"))
+    /*@WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;renderNameTag(Lnet/minecraft/world/entity/Entity;DDD)V"))
     private boolean screencapper$hideNametag(EntityRenderer<?> renderer, Entity entity, double x, double y, double z) {
         return !HiddenLayers.hidesNametags();
     }

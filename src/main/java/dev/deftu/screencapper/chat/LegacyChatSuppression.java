@@ -10,6 +10,8 @@ public final class LegacyChatSuppression {
         suppressed = message;
     }
 
+    // Only the exact message that was suppressed counts, not one that reads the same
+    @SuppressWarnings("ReferenceEquality")
     public static boolean consume(Object message) {
         if (message == null || message != suppressed) return false;
         suppressed = null;

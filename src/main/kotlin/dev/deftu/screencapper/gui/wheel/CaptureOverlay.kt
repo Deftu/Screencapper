@@ -2,6 +2,7 @@
 
 package dev.deftu.screencapper.gui.wheel
 
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
@@ -80,6 +81,7 @@ private val PolyThemeData.isSquare: Boolean get() = style == ThemeStyle.Pixel
 private val animationsOn: Boolean get() = !OneConfigPrefs.reducedMotion
 
 @Composable
+@ReadOnlyComposable
 private fun countdownFont(size: TextUnit, square: Boolean, ratio: Float): TextUnit {
     if (!square) return size
     val density = LocalDensity.current

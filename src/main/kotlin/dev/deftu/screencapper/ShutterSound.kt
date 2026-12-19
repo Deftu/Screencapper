@@ -11,12 +11,12 @@ import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvent
 //?} else if >=1.21 {
 /*import net.minecraft.client.resources.sounds.SimpleSoundInstance
-import net.minecraft.resources.ResourceLocation
+import net.minecraft.resources.ResourceLocation as Identifier
 import net.minecraft.sounds.SoundEvent
 *///?} else {
-/*import net.minecraft.client.sound.instance.AbstractSoundInstance
-import net.minecraft.client.sound.instance.SoundInstance
-import net.minecraft.resource.Identifier
+/*import net.minecraft.client.resources.sounds.AbstractSoundInstance
+import net.minecraft.client.resources.sounds.SoundInstance
+import net.minecraft.resources.ResourceLocation as Identifier
 *///?}
 
 object ShutterSound {
@@ -39,7 +39,7 @@ object ShutterSound {
         val event = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(NAMESPACE, PATH))
         Minecraft.getInstance().soundManager.play(SimpleSoundInstance.forUI(event, 1f, volume))
         //?} else if >=1.21 {
-        /*val event = SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(NAMESPACE, PATH))
+        /*val event = SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(NAMESPACE, PATH))
         Minecraft.getInstance().soundManager.play(SimpleSoundInstance.forUI(event, 1f, volume))
         *///?} else {
         /*val sound = object : AbstractSoundInstance(Identifier(NAMESPACE, PATH)) {

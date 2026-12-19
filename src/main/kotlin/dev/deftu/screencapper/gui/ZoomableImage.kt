@@ -2,6 +2,7 @@
 
 package dev.deftu.screencapper.gui
 
+import dev.deftu.screencapper.AppDispatchers
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -37,7 +38,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.sync.Mutex
@@ -273,7 +273,7 @@ internal fun ZoomableImage(
 }
 
 @Composable
-private fun ZoomChip(state: ZoomState, geometry: ZoomGeometry, modifier: Modifier) {
+private fun ZoomChip(state: ZoomState, geometry: ZoomGeometry, modifier: Modifier = Modifier) {
     val transform = state.transform
     if (!transform.zoomed) return
     TextButton(
@@ -317,7 +317,7 @@ private fun rememberSharpRegion(file: File, state: ZoomState, geometry: ZoomGeom
             if (sharp?.let { geometry.covers(it.region, transform) } == true) return@collectLatest
             delay(SHARPEN_DELAY_MILLIS)
             val bitmap = sharpDecodes.withLock {
-                withContext(Dispatchers.IO) {
+                withContext(AppDispatchers.io) {
                     Thumbnails.decodeRegion(file, wanted.x, wanted.y, wanted.width, wanted.height, wanted.subsampling)
                         ?.let { PolyBitmap.fromAwt(it).asComposeImageBitmap() }
                 }

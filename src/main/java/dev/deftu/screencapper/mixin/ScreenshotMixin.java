@@ -19,7 +19,6 @@ import java.util.Map;
 
 //? if >=1.21 {
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.network.chat.Component;
@@ -29,9 +28,9 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import java.util.function.Consumer;
 //?} else {
 /*import dev.deftu.screencapper.chat.LegacyChatSuppression;
-import net.minecraft.client.render.pipeline.RenderTarget;
+import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.text.LiteralText;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 *///?}
@@ -54,21 +53,14 @@ public class ScreenshotMixin {
         return ScreenshotCapture.wrap(consumer, Component::getString);
     }
 
-    //? if >=26.1 {
+    //? if >=1.21.11 {
     @WrapOperation(method = "grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;ILjava/util/function/Consumer;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Screenshot;takeScreenshot(Lcom/mojang/blaze3d/pipeline/RenderTarget;ILjava/util/function/Consumer;)V"))
-    private static void screencapper$saveFast(RenderTarget target, int downscale, Consumer<NativeImage> save, Operation<Void> original, @Local(argsOnly = true, name = "workDir") File workDir, @Local(argsOnly = true, name = "forceName") String forceName, @Local(argsOnly = true, name = "callback") Consumer<Component> callback) {
+    private static void screencapper$saveFast(RenderTarget target, int downscale, Consumer<NativeImage> save, Operation<Void> original, File workDir, String forceName, RenderTarget grabbed, int grabbedDownscale, Consumer<Component> callback) {
         ShutterSound.play();
         if (FastCapture.isActive()) screencapper$save(workDir, forceName, target, downscale, callback);
         else original.call(target, downscale, save);
     }
-    //?} else if >=1.21.11 {
-    /*@WrapOperation(method = "grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;ILjava/util/function/Consumer;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Screenshot;takeScreenshot(Lcom/mojang/blaze3d/pipeline/RenderTarget;ILjava/util/function/Consumer;)V"))
-    private static void screencapper$saveFast(RenderTarget target, int downscale, Consumer<NativeImage> save, Operation<Void> original, @Local(argsOnly = true) File workDir, @Local(argsOnly = true) String forceName, @Local(argsOnly = true) Consumer<Component> callback) {
-        ShutterSound.play();
-        if (FastCapture.isActive()) screencapper$save(workDir, forceName, target, downscale, callback);
-        else original.call(target, downscale, save);
-    }
-    *///?} else {
+    //?} else {
     /*@WrapMethod(method = "_grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;Ljava/util/function/Consumer;)V")
     private static void screencapper$saveFast(File workDir, String forceName, RenderTarget target, Consumer<Component> callback, Operation<Void> original) {
         ShutterSound.play();
@@ -81,12 +73,11 @@ public class ScreenshotMixin {
     private static void screencapper$save(File workDir, String forceName, RenderTarget target, int downscale, Consumer<Component> callback) {
         File file = FastCapture.nextFile(workDir, forceName);
         Map<String, String> metadata = MetadataCollector.collect();
-        CaptureSource.read(target, downscale, (width, height, pixels, release) -> FastCapture.save(file, width, height, pixels, release, error ->
-            callback.accept(error == null ? CaptureResults.success(file) : CaptureResults.failure(error)), CaptureKind.NORMAL, metadata));
+        CaptureSource.read(target, downscale, (width, height, pixels, release) -> FastCapture.save(file, width, height, pixels, release, error -> callback.accept(error == null ? CaptureResults.success(file) : CaptureResults.failure(error)), CaptureKind.NORMAL, metadata));
     }
     //?} else {
-    /*@WrapMethod(method = "take(Ljava/io/File;Ljava/lang/String;IILnet/minecraft/client/render/pipeline/RenderTarget;)Lnet/minecraft/text/Text;")
-    private static Text screencapper$saveFast(File gameDir, String forceName, int width, int height, RenderTarget target, Operation<Text> original) {
+    /*@WrapMethod(method = "take(Ljava/io/File;Ljava/lang/String;IILcom/mojang/blaze3d/pipeline/RenderTarget;)Lnet/minecraft/network/chat/Component;")
+    private static Component screencapper$saveFast(File gameDir, String forceName, int width, int height, RenderTarget target, Operation<Component> original) {
         ShutterSound.play();
         if (!FastCapture.isActive()) return original.call(gameDir, forceName, width, height, target);
 
@@ -95,14 +86,14 @@ public class ScreenshotMixin {
         CaptureSource.read(target, width, height, (outWidth, outHeight, pixels, release) ->
             FastCapture.save(file, outWidth, outHeight, pixels, release, error -> CaptureResults.deliver(file, error), CaptureKind.NORMAL, metadata));
 
-        Text placeholder = new LiteralText("");
+        Component placeholder = new LiteralText("");
         LegacyChatSuppression.suppress(placeholder);
         return placeholder;
     }
 
-    @Inject(method = "take(Ljava/io/File;Ljava/lang/String;IILnet/minecraft/client/render/pipeline/RenderTarget;)Lnet/minecraft/text/Text;", at = @At("RETURN"))
-    private static void screencapper$onTaken(CallbackInfoReturnable<Text> cir) {
-        Text message = cir.getReturnValue();
+    @Inject(method = "take(Ljava/io/File;Ljava/lang/String;IILcom/mojang/blaze3d/pipeline/RenderTarget;)Lnet/minecraft/network/chat/Component;", at = @At("RETURN"))
+    private static void screencapper$onTaken(CallbackInfoReturnable<Component> cir) {
+        Component message = cir.getReturnValue();
         if (message != null && ScreenshotCapture.onMessage(message.getString())) LegacyChatSuppression.suppress(message);
     }
     *///?}

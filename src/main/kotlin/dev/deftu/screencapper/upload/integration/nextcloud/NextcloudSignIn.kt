@@ -21,7 +21,7 @@ class NextcloudSignIn(
 
     fun check(credentials: NextcloudCredentials): ConnectionCheck = try {
         NextcloudReplies.check(transport.send(NextcloudRequests.currentUser(credentials)))
-    } catch (e: IOException) {
+    } catch (_: IOException) {
         ConnectionCheck.Failed(NextcloudReplies.UNREACHABLE)
     }
 

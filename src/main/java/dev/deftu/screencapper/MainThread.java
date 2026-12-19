@@ -7,11 +7,7 @@ public final class MainThread {
     }
 
     public static boolean isCurrent() {
-        //? if >=1.21 {
         return Minecraft.getInstance().isSameThread();
-        //?} else {
-        /*return Minecraft.getInstance().isOnSameThread();
-        *///?}
     }
 
     public static void run(Runnable action) {
@@ -23,7 +19,7 @@ public final class MainThread {
         //? if >=1.21 {
         Minecraft.getInstance().execute(action);
         //?} else {
-        /*Minecraft.getInstance().executeTask(action);
+        /*var _ = Minecraft.getInstance().submit(action);
         *///?}
     }
 }

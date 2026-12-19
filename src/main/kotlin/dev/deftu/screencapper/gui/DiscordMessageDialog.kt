@@ -2,6 +2,7 @@
 
 package dev.deftu.screencapper.gui
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -91,7 +92,7 @@ private class SlotState(initial: String) {
 }
 
 @Composable
-internal fun DiscordMessageEditor(
+internal fun ColumnScope.DiscordMessageEditor(
     options: DiscordOptions,
     onChange: (DiscordOptions) -> Unit,
     keepMetadata: Boolean,
@@ -137,7 +138,7 @@ internal fun DiscordMessageEditor(
         val (text, cursor) = TemplateInsert.insert(state.value.text, state.value.selection.start, state.value.selection.end, token, slot.limit) ?: return
         state.value = TextFieldValue(text, TextRange(cursor))
         onChange(options.withText(slot, text))
-        runCatching { state.focus.requestFocus() }
+        val _ = runCatching { state.focus.requestFocus() }
     }
 
     SlotField(TextSlot.CONTENT, "Message", "Optional, like: {player} in {world}", Modifier.fillMaxWidth(), multiLine = true)

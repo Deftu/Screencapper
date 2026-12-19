@@ -2,6 +2,7 @@
 
 package dev.deftu.screencapper.gui
 
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -104,7 +105,7 @@ internal fun UploaderEditDialog(profile: UploaderProfile, onSave: (UploaderProfi
 }
 
 @Composable
-private fun AdvancedFields(profile: UploaderProfile, showKeepMetadata: Boolean, onChange: (UploaderProfile) -> Unit) {
+private fun ColumnScope.AdvancedFields(profile: UploaderProfile, showKeepMetadata: Boolean, onChange: (UploaderProfile) -> Unit) {
     val spacing = PolyTheme.current.spacing
     Row(horizontalArrangement = Arrangement.spacedBy(spacing.xxl)) {
         LabeledField("Method") {

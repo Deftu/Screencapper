@@ -13,24 +13,24 @@ import net.minecraft.client.gui.Hud;
 //?} else if >=1.21 {
 /*import net.minecraft.client.gui.Gui;
 *///?} else {
-/*import net.minecraft.client.gui.GameGui;
-import net.minecraft.client.gui.chat.ChatGui;
+/*import net.minecraft.client.gui.Gui;
+import net.minecraft.client.gui.components.ChatComponent;
 *///?}
 //? if >=26.1 {
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //?} else if >=1.21 {
 /*import net.minecraft.client.gui.GuiGraphics;
 *///?}
-//? if >=1.21 && <1.21.11 {
-/*import net.minecraft.client.gui.components.ChatComponent;
-*///?}
+   //? if >=1.21 && <1.21.11 {
+   /*import net.minecraft.client.gui.components.ChatComponent;
+   *///?}
 
 //? if >=26.2 {
 @Mixin(Hud.class)
 //?} else if >=1.21 {
 /*@Mixin(Gui.class)
 *///?} else {
-/*@Mixin(GameGui.class)
+/*@Mixin(Gui.class)
 *///?}
 public class HideChatMixin {
     //? if >=26.4 {
@@ -59,8 +59,8 @@ public class HideChatMixin {
         return !HiddenLayers.hidesChat();
     }
     *///?} else {
-    /*@WrapWithCondition(method = "render(F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/chat/ChatGui;render(I)V"))
-    private boolean screencapper$hideChat(ChatGui chat, int ticks) {
+    /*@WrapWithCondition(method = "render(F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;render(I)V"))
+    private boolean screencapper$hideChat(ChatComponent chat, int ticks) {
         return !HiddenLayers.hidesChat();
     }
     *///?}

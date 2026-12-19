@@ -22,7 +22,10 @@ class GoogleSignIn(private val clientId: String, private val clientSecret: Strin
         } catch (_: TimeoutException) {
             throw UploadException("Sign-in timed out. Try again.")
         }
-        val code = GoogleOAuth.codeFrom(reply, state)
+        return exchange(GoogleOAuth.codeFrom(reply, state))
+    }
+
+    private fun exchange(code: String): SignedIn {
         val response = GooglePhotosIntegration.send(GoogleOAuth.exchange(clientId, clientSecret, code, verifier, receiver.redirectUri))
         if (response.statusCode() !in 200..299) {
             throw UploadException(

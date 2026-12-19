@@ -20,6 +20,7 @@ class CompressionFields(
         val keep = keepOriginal?.get() ?: false
         return when (val selected = choice.get()) {
             CompressionChoice.AS_SAVED -> null
+
             CompressionChoice.CUSTOM -> {
                 val q = quality.get().toInt()
                 CompressionProfile(
@@ -35,7 +36,7 @@ class CompressionFields(
                 ).normalized()
             }
 
-            else -> selected.preset!!.copy(keepOriginal = keep)
+            else -> checkNotNull(selected.preset) { "$selected has no preset" }.copy(keepOriginal = keep)
         }
     }
 

@@ -23,9 +23,10 @@ fun KeyValueList(
     valuePlaceholder: String,
     addLabel: String,
     onChange: (List<Pair<String, String>>) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val spacing = PolyTheme.current.spacing
-    Column(verticalArrangement = Arrangement.spacedBy(spacing.s)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(spacing.s)) {
         pairs.forEachIndexed { index, (key, value) ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(spacing.s)) {
                 TextField(key, { onChange(pairs.toMutableList().apply { set(index, it to value) }) }, Modifier.weight(1f), placeholder = keyPlaceholder, label = keyPlaceholder)
