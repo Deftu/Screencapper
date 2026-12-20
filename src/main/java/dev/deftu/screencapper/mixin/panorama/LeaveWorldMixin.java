@@ -17,7 +17,7 @@ import net.minecraft.client.gui.screens.Screen;
 *///?} else {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import net.minecraft.client.gui.screen.menu.GameMenuScreen;
+import net.minecraft.client.gui.screens.PauseScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 *///?}
 
@@ -26,7 +26,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 //?} else if >=1.21 {
 /*@Mixin(PauseScreen.class)
 *///?} else {
-/*@Mixin(GameMenuScreen.class)
+/*@Mixin(PauseScreen.class)
 *///?}
 public class LeaveWorldMixin {
     //? if >=1.21.11 {
