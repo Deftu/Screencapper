@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.6.1] - 2026-12-20
+
 ### Changed
 
 - Now needs Fabric Loader 0.19.5 or newer, or 0.20.1 or newer on 26.4.
+
+### Fixed
+
+- Using a panorama as the title screen background on 1.8.9 no longer leaves it blank and grey. Resetting it brings the normal background back.
 
 ## [2.6.0] - 2026-12-18
 
