@@ -251,16 +251,21 @@ object TitlePanorama {
     /*private val FACES: List<Identifier> = PanoramaLayout.FACES.map { Identifier("${BASE}_${it.index}.png") }
 
     private fun override(dir: File, captured: List<IntArray>?, size: Int) {
-        val manager = Minecraft.getInstance().textureManager
-        FACES.forEachIndexed { index, id -> manager.register(id, FolderFace(id, faceFile(dir, index), captured?.let { faceImage(it[index], size) })) }
+        FACES.forEachIndexed { index, id -> replace(id, FolderFace(id, faceFile(dir, index), captured?.let { faceImage(it[index], size) })) }
     }
 
     private fun faceImage(argb: IntArray, size: Int): BufferedImage =
         BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB).apply { setRGB(0, 0, size, size, IntArray(size * size) { argb[it] or OPAQUE }, 0, size) }
 
     private fun restore() {
+        FACES.forEach { id -> replace(id, SimpleTexture(id)) }
+    }
+
+    // Releasing a texture here only frees it. It stays registered, so a new one has to take its place.
+    private fun replace(id: Identifier, texture: SimpleTexture) {
         val manager = Minecraft.getInstance().textureManager
-        FACES.forEach(manager::release)
+        manager.release(id)
+        manager.register(id, texture)
     }
 
     private class FolderFace(id: Identifier, private val file: File, private var captured: BufferedImage?) : SimpleTexture(id) {
@@ -274,7 +279,8 @@ object TitlePanorama {
                 return
             }
             clearGlId()
-            TextureUtil.upload(glId, image, false, false)
+            // The glId field is still -1 here. Only the getter creates a texture.
+            TextureUtil.upload(getGlId(), image, false, false)
         }
     }
     *///?}
