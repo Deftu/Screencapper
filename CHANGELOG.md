@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A close button on the screenshot preview.
+
+### Changed
+
+- The screenshot preview now shows in the bottom right by default.
+
 ## [2.6.1] - 2026-12-20
 
 ### Changed

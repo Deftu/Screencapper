@@ -87,6 +87,7 @@ private enum class PreviewAction(val label: String, val icon: String, val doneLa
     OPEN("Open", "external-link"),
     OPEN_FOLDER("Open folder", "folder"),
     DELETE("Delete", "trash", "Deleted"),
+    CLOSE("Close", "close"),
     VIEW("View", "maximise");
 
     val shown: Boolean
@@ -96,6 +97,7 @@ private enum class PreviewAction(val label: String, val icon: String, val doneLa
             OPEN -> ScreencapperConfig.previewOpen
             OPEN_FOLDER -> ScreencapperConfig.previewOpenFolder
             DELETE -> ScreencapperConfig.previewDelete
+            CLOSE -> true
             VIEW -> false
         }
 }
@@ -269,6 +271,8 @@ internal object ScreenshotPreview {
             }
 
             PreviewAction.DELETE -> if (ScreenshotActions.delete(screenshot)) preview.dismissedAt = System.currentTimeMillis()
+
+            PreviewAction.CLOSE -> preview.dismissedAt = System.currentTimeMillis()
         }
     }
 
