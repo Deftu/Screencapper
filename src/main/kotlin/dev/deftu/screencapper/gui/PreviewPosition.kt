@@ -38,7 +38,8 @@ enum class PreviewPosition(val label: String, val column: Int, val row: Int) {
     companion object {
         const val EDGE_MARGIN = 8f
         private const val CHAT_CLEARANCE = 16f
-        private const val HOTBAR_HALF_WIDTH = 91f
+        // hotbar half-width plus the offhand slot or attack indicator on either side
+        private const val HOTBAR_HALF_WIDTH = 120f
         private const val HOTBAR_CLEARANCE = 58f
 
         fun nearest(left: Float, top: Float, width: Float, height: Float, screenWidth: Float, screenHeight: Float): PreviewPosition {
