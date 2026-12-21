@@ -82,12 +82,12 @@ private const val LEFT_BUTTON = 0
 private const val POINTER_STALE_NANOS = 250_000_000L
 
 private enum class PreviewAction(val label: String, val icon: String, val doneLabel: String = label) {
-    CLOSE("Close", "close"),
     COPY("Copy", "copy", "Copied"),
     UPLOAD("Upload", "upload", "Link copied"),
     OPEN("Open", "external-link"),
     OPEN_FOLDER("Open folder", "folder"),
     DELETE("Delete", "trash", "Deleted"),
+    CLOSE("Close", "close"),
     VIEW("View", "maximise");
 
     val shown: Boolean
@@ -97,7 +97,7 @@ private enum class PreviewAction(val label: String, val icon: String, val doneLa
             OPEN -> ScreencapperConfig.previewOpen
             OPEN_FOLDER -> ScreencapperConfig.previewOpenFolder
             DELETE -> ScreencapperConfig.previewDelete
-            CLOSE -> true
+            CLOSE -> false
             VIEW -> false
         }
 }
@@ -406,6 +406,7 @@ internal object ScreenshotPreview {
                     subtitle = "Click to view",
                     aspectRatio = aspect,
                     interactionSource = source,
+                    badge = { if (hovered) ActionButton(preview, PreviewAction.CLOSE, target == PreviewAction.CLOSE.ordinal, now) },
                     actions = {
                         val actions = PreviewAction.entries
                         for (index in actions.indices) {
