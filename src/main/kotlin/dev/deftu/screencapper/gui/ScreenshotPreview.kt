@@ -412,7 +412,6 @@ internal object ScreenshotPreview {
                     subtitle = "Click to view",
                     aspectRatio = aspect,
                     interactionSource = source,
-                    badge = { if (hovered) ActionButton(preview, PreviewAction.CLOSE, target == PreviewAction.CLOSE.ordinal, now) },
                     actions = {
                         val actions = PreviewAction.entries
                         for (index in actions.indices) {
@@ -422,6 +421,11 @@ internal object ScreenshotPreview {
                     },
                 ) {
                     Picture(preview, name, now)
+                    if (hovered) {
+                        Box(Modifier.align(Alignment.BottomEnd).padding(PolyTheme.current.spacing.m)) {
+                            ActionButton(preview, PreviewAction.CLOSE, target == PreviewAction.CLOSE.ordinal, now)
+                        }
+                    }
                 }
             } else {
                 val shape = PolyTheme.current.shapes.medium
