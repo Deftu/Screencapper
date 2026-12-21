@@ -369,24 +369,22 @@ internal object ScreenshotPreview {
         val name = preview.screenshot.file.nameWithoutExtension
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val guiWidth = McWindow.guiWidth().coerceAtLeast(1).toFloat()
-            val guiPixel = maxWidth / guiWidth
+            val guiPixel = maxWidth / McWindow.guiWidth().coerceAtLeast(1)
             val margin = guiPixel * PreviewPosition.EDGE_MARGIN
-            val bottom = guiPixel * position.bottomInset(ScreencapperConfig.previewWidth.coerceAtMost(guiWidth - PreviewPosition.EDGE_MARGIN * 2), guiWidth)
             val width = (guiPixel * ScreencapperConfig.previewWidth)
                 .coerceAtMost(maxWidth - margin * 2)
-                .coerceAtMost((maxHeight - margin - bottom) * aspect)
+                .coerceAtMost((maxHeight - margin * 2) * aspect)
             val (slideX, slideY) = position.slideFrom
             val frame = Modifier
                 .align(BiasAlignment(position.column - 1f, position.row - 1f))
-                .padding(start = margin, top = margin, end = margin, bottom = bottom)
+                .padding(margin)
                 .width(width)
                 .onGloballyPositioned { record(PreviewAction.VIEW, it) }
                 .graphicsLayer {
                     if (motion) {
                         val travel = maxOf(1f - enter, exit)
                         translationX = slideX * (size.width + margin.toPx()) * travel
-                        translationY = slideY * (size.height + (if (slideY > 0) bottom else margin).toPx()) * travel
+                        translationY = slideY * (size.height + margin.toPx()) * travel
                         if (!position.touchesEdge) alpha = enter * (1f - exit)
                     } else {
                         alpha = enter * (1f - exit)
