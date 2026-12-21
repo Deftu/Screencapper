@@ -155,6 +155,7 @@ internal object ScreenshotPreview {
     private var overScreenAt = 0L
     private var pressedTarget = NO_TARGET
     private var pressedPreview: ActivePreview? = null
+    private var laidOut: ActivePreview? = null
 
     private val durationMs: Long get() = (ScreencapperConfig.previewDuration * 1000f).toLong()
 
@@ -289,6 +290,7 @@ internal object ScreenshotPreview {
         if (!takesPointer()) return NO_TARGET
         val x = HudInput.pointerX * McWindow.windowWidth() / McWindow.guiWidth().coerceAtLeast(1)
         val y = HudInput.pointerY * McWindow.windowHeight() / McWindow.guiHeight().coerceAtLeast(1)
+        if (contains(PreviewAction.CLOSE.ordinal, x, y)) return PreviewAction.CLOSE.ordinal
         for (index in 0 until PreviewAction.VIEW.ordinal) if (contains(index, x, y)) return index
         return if (contains(PreviewAction.VIEW.ordinal, x, y)) PreviewAction.VIEW.ordinal else NO_TARGET
     }
@@ -324,7 +326,7 @@ internal object ScreenshotPreview {
             return true
         }
         pressedTarget = clickTarget()
-        pressedPreview = if (pressedTarget != NO_TARGET) shown else null
+        pressedPreview = if (pressedTarget != NO_TARGET) laidOut else null
         return pressedTarget != NO_TARGET
     }
 
@@ -356,6 +358,7 @@ internal object ScreenshotPreview {
         DisposableEffect(Unit) {
             onDispose {
                 settled = false
+                if (laidOut === preview) laidOut = null
                 forget(PreviewAction.VIEW)
             }
         }
@@ -385,7 +388,10 @@ internal object ScreenshotPreview {
                 .align(BiasAlignment(position.column - 1f, position.row - 1f))
                 .padding(margin)
                 .width(width)
-                .onGloballyPositioned { record(PreviewAction.VIEW, it) }
+                .onGloballyPositioned {
+                    laidOut = preview
+                    record(PreviewAction.VIEW, it)
+                }
                 .graphicsLayer {
                     if (motion) {
                         val travel = maxOf(1f - enter, exit)
