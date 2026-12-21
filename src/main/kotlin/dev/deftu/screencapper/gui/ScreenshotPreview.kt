@@ -9,9 +9,11 @@ import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.HoverInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -154,6 +156,8 @@ internal object ScreenshotPreview {
     private var settled = false
     private var overScreenAt = 0L
     private var pressedTarget = NO_TARGET
+
+    private var pressedPreview: ActivePreview? = null
 
     private val durationMs: Long get() = (ScreencapperConfig.previewDuration * 1000f).toLong()
 
@@ -315,10 +319,11 @@ internal object ScreenshotPreview {
             if (target == NO_TARGET) return false
             pressedTarget = NO_TARGET
             val preview = active
-            if (preview != null && target == clickTarget()) run(preview, PreviewAction.entries[target])
+            if (preview != null && preview === pressedPreview && target == clickTarget()) run(preview, PreviewAction.entries[target])
             return true
         }
         pressedTarget = clickTarget()
+        pressedPreview = active
         return pressedTarget != NO_TARGET
     }
 
@@ -401,10 +406,13 @@ internal object ScreenshotPreview {
                     aspectRatio = aspect,
                     interactionSource = source,
                     actions = {
-                        val actions = PreviewAction.entries
-                        for (index in actions.indices) {
-                            val action = actions[index]
-                            if (action.shown) key(action) { ActionButton(preview, action, target == index, now) }
+                        val spacing = PolyTheme.current.spacing.xs
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing), verticalArrangement = Arrangement.spacedBy(spacing)) {
+                            val actions = PreviewAction.entries
+                            for (index in actions.indices) {
+                                val action = actions[index]
+                                if (action.shown) key(action) { ActionButton(preview, action, target == index, now) }
+                            }
                         }
                     },
                 ) {
