@@ -369,15 +369,17 @@ internal object ScreenshotPreview {
         val name = preview.screenshot.file.nameWithoutExtension
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val guiPixel = maxWidth / McWindow.guiWidth().coerceAtLeast(1)
+            val guiWidth = McWindow.guiWidth().coerceAtLeast(1).toFloat()
+            val guiPixel = maxWidth / guiWidth
             val margin = guiPixel * PreviewPosition.EDGE_MARGIN
+            val bottom = guiPixel * position.bottomInset(ScreencapperConfig.previewWidth.coerceAtMost(guiWidth - PreviewPosition.EDGE_MARGIN * 2), guiWidth)
             val width = (guiPixel * ScreencapperConfig.previewWidth)
                 .coerceAtMost(maxWidth - margin * 2)
-                .coerceAtMost((maxHeight - margin * 2) * aspect)
+                .coerceAtMost((maxHeight - margin - bottom) * aspect)
             val (slideX, slideY) = position.slideFrom
             val frame = Modifier
                 .align(BiasAlignment(position.column - 1f, position.row - 1f))
-                .padding(margin)
+                .padding(start = margin, top = margin, end = margin, bottom = bottom)
                 .width(width)
                 .onGloballyPositioned { record(PreviewAction.VIEW, it) }
                 .graphicsLayer {

@@ -15,6 +15,19 @@ enum class PreviewPosition(val label: String, val column: Int, val row: Int) {
 
     val touchesEdge: Boolean get() = column != 1 || row != 1
 
+    /** Gap under the preview in GUI pixels: bottom previews clear the chat box, and the hotbar and status bars when they reach over them */
+    fun bottomInset(width: Float, screenWidth: Float): Float {
+        if (row != 2) return EDGE_MARGIN
+        val left = when (column) {
+            0 -> EDGE_MARGIN
+            1 -> (screenWidth - width) / 2f
+            else -> screenWidth - EDGE_MARGIN - width
+        }
+        val center = screenWidth / 2f
+        val overHotbar = left < center + HOTBAR_HALF_WIDTH && left + width > center - HOTBAR_HALF_WIDTH
+        return if (overHotbar) HOTBAR_CLEARANCE else CHAT_CLEARANCE
+    }
+
     val slideFrom: Pair<Int, Int>
         get() = when {
             column != 1 -> column - 1 to 0
@@ -24,6 +37,9 @@ enum class PreviewPosition(val label: String, val column: Int, val row: Int) {
 
     companion object {
         const val EDGE_MARGIN = 8f
+        private const val CHAT_CLEARANCE = 16f
+        private const val HOTBAR_HALF_WIDTH = 91f
+        private const val HOTBAR_CLEARANCE = 58f
 
         fun nearest(left: Float, top: Float, width: Float, height: Float, screenWidth: Float, screenHeight: Float): PreviewPosition {
             val column = nearestSlot(left + width / 2f, width, screenWidth)
