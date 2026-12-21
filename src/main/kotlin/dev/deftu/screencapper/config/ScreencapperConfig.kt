@@ -86,7 +86,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     const val PREVIEW_MAX_WIDTH = 512f
 
     var previewEnabled by switch(name = "Screenshot preview", def = true, description = "Shows each new screenshot on screen for a few seconds.", category = GENERAL, subcategory = PREVIEW)
-    var previewPosition by dropdown(name = "Position", defaultOption = PreviewPosition.BOTTOM_RIGHT, options = PreviewPosition.entries.toTypedArray(), description = "Where on the screen the preview shows up.", category = GENERAL, subcategory = PREVIEW, stringTransformer = { it.label })
+    var previewPosition by dropdown(name = "Position", defaultOption = PreviewPosition.TOP_LEFT, options = PreviewPosition.entries.toTypedArray(), description = "Where on the screen the preview shows up.", category = GENERAL, subcategory = PREVIEW, stringTransformer = { it.label })
     var previewWidth by slider(name = "Size", def = 256f, description = "How wide the preview is.", category = GENERAL, subcategory = PREVIEW, unit = "px", min = PREVIEW_MIN_WIDTH, max = PREVIEW_MAX_WIDTH, step = 8f)
     var previewDuration by slider(name = "Duration", def = 6f, description = "How long the preview stays on screen.", category = GENERAL, subcategory = PREVIEW, unit = "s", min = 1f, max = 30f, step = 1f)
     var previewHoverActions by switch(name = "Hover actions", def = true, description = "With chat or a menu like the pause menu open, hover the preview for its buttons, or click it to open it in Screenshots.", category = GENERAL, subcategory = PREVIEW)
