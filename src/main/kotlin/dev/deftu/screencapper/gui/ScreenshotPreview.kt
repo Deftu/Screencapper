@@ -9,11 +9,9 @@ import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.HoverInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -84,12 +82,12 @@ private const val LEFT_BUTTON = 0
 private const val POINTER_STALE_NANOS = 250_000_000L
 
 private enum class PreviewAction(val label: String, val icon: String, val doneLabel: String = label) {
+    CLOSE("Close", "close"),
     COPY("Copy", "copy", "Copied"),
     UPLOAD("Upload", "upload", "Link copied"),
     OPEN("Open", "external-link"),
     OPEN_FOLDER("Open folder", "folder"),
     DELETE("Delete", "trash", "Deleted"),
-    CLOSE("Close", "close"),
     VIEW("View", "maximise");
 
     val shown: Boolean
@@ -156,7 +154,6 @@ internal object ScreenshotPreview {
     private var settled = false
     private var overScreenAt = 0L
     private var pressedTarget = NO_TARGET
-
     private var pressedPreview: ActivePreview? = null
 
     private val durationMs: Long get() = (ScreencapperConfig.previewDuration * 1000f).toLong()
@@ -276,7 +273,10 @@ internal object ScreenshotPreview {
 
             PreviewAction.DELETE -> if (ScreenshotActions.delete(screenshot)) preview.dismissedAt = System.currentTimeMillis()
 
-            PreviewAction.CLOSE -> preview.dismissedAt = System.currentTimeMillis()
+            PreviewAction.CLOSE -> {
+                val now = System.currentTimeMillis()
+                if (now < preview.exitStart(now, durationMs)) preview.dismissedAt = now
+            }
         }
     }
 
@@ -318,12 +318,13 @@ internal object ScreenshotPreview {
             val target = pressedTarget
             if (target == NO_TARGET) return false
             pressedTarget = NO_TARGET
-            val preview = active
-            if (preview != null && preview === pressedPreview && target == clickTarget()) run(preview, PreviewAction.entries[target])
+            val preview = pressedPreview
+            pressedPreview = null
+            if (preview != null && preview === active && target == clickTarget()) run(preview, PreviewAction.entries[target])
             return true
         }
         pressedTarget = clickTarget()
-        pressedPreview = active
+        pressedPreview = if (pressedTarget != NO_TARGET) shown else null
         return pressedTarget != NO_TARGET
     }
 
@@ -406,13 +407,10 @@ internal object ScreenshotPreview {
                     aspectRatio = aspect,
                     interactionSource = source,
                     actions = {
-                        val spacing = PolyTheme.current.spacing.xs
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(spacing), verticalArrangement = Arrangement.spacedBy(spacing)) {
-                            val actions = PreviewAction.entries
-                            for (index in actions.indices) {
-                                val action = actions[index]
-                                if (action.shown) key(action) { ActionButton(preview, action, target == index, now) }
-                            }
+                        val actions = PreviewAction.entries
+                        for (index in actions.indices) {
+                            val action = actions[index]
+                            if (action.shown) key(action) { ActionButton(preview, action, target == index, now) }
                         }
                     },
                 ) {
