@@ -386,7 +386,7 @@ internal object ScreenshotPreview {
                     if (motion) {
                         val travel = maxOf(1f - enter, exit)
                         translationX = slideX * (size.width + margin.toPx()) * travel
-                        translationY = slideY * (size.height + margin.toPx()) * travel
+                        translationY = slideY * (size.height + (if (slideY > 0) bottom else margin).toPx()) * travel
                         if (!position.touchesEdge) alpha = enter * (1f - exit)
                     } else {
                         alpha = enter * (1f - exit)
