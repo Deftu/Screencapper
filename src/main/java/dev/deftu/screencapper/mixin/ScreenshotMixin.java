@@ -1,8 +1,6 @@
 package dev.deftu.screencapper.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.deftu.screencapper.ShutterSound;
 import dev.deftu.screencapper.metadata.MetadataCollector;
 import dev.deftu.screencapper.screenshot.ScreenshotCapture;
@@ -13,17 +11,20 @@ import dev.deftu.screencapper.screenshot.capture.FastCapture;
 import net.minecraft.client.Screenshot;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
 
 import java.io.File;
 import java.util.Map;
 
 //? if >=1.21 {
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.function.Consumer;
 //?} else {
@@ -31,11 +32,10 @@ import java.util.function.Consumer;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import net.minecraft.text.LiteralText;
 import net.minecraft.network.chat.Component;
-import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 *///?}
 
-@Mixin(Screenshot.class)
+@Mixin(value = Screenshot.class, priority = 1100)
 public class ScreenshotMixin {
     //? if >=1.21 {
     @ModifyReturnValue(method = "getFile(Ljava/io/File;)Ljava/io/File;", at = @At("RETURN"))
@@ -61,11 +61,12 @@ public class ScreenshotMixin {
         else original.call(target, downscale, save);
     }
     //?} else {
-    /*@WrapMethod(method = "_grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;Ljava/util/function/Consumer;)V")
-    private static void screencapper$saveFast(File workDir, String forceName, RenderTarget target, Consumer<Component> callback, Operation<Void> original) {
+    /*@Inject(method = "_grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;Ljava/util/function/Consumer;)V", at = @At("HEAD"), cancellable = true)
+    private static void screencapper$saveFast(File workDir, String forceName, RenderTarget target, Consumer<Component> callback, CallbackInfo ci) {
         ShutterSound.play();
-        if (FastCapture.isActive()) screencapper$save(workDir, forceName, target, 1, callback);
-        else original.call(workDir, forceName, target, callback);
+        if (!FastCapture.isActive()) return;
+        screencapper$save(workDir, forceName, target, 1, callback);
+        ci.cancel();
     }
     *///?}
 
@@ -76,10 +77,10 @@ public class ScreenshotMixin {
         CaptureSource.read(target, downscale, (width, height, pixels, release) -> FastCapture.save(file, width, height, pixels, release, error -> callback.accept(error == null ? CaptureResults.success(file) : CaptureResults.failure(error)), CaptureKind.NORMAL, metadata));
     }
     //?} else {
-    /*@WrapMethod(method = "take(Ljava/io/File;Ljava/lang/String;IILcom/mojang/blaze3d/pipeline/RenderTarget;)Lnet/minecraft/network/chat/Component;")
-    private static Component screencapper$saveFast(File gameDir, String forceName, int width, int height, RenderTarget target, Operation<Component> original) {
+    /*@Inject(method = "take(Ljava/io/File;Ljava/lang/String;IILcom/mojang/blaze3d/pipeline/RenderTarget;)Lnet/minecraft/network/chat/Component;", at = @At("HEAD"), cancellable = true)
+    private static void screencapper$saveFast(File gameDir, String forceName, int width, int height, RenderTarget target, CallbackInfoReturnable<Component> cir) {
         ShutterSound.play();
-        if (!FastCapture.isActive()) return original.call(gameDir, forceName, width, height, target);
+        if (!FastCapture.isActive()) return;
 
         File file = FastCapture.nextFile(gameDir, forceName);
         Map<String, String> metadata = MetadataCollector.collect();
@@ -88,7 +89,7 @@ public class ScreenshotMixin {
 
         Component placeholder = new LiteralText("");
         LegacyChatSuppression.suppress(placeholder);
-        return placeholder;
+        cir.setReturnValue(placeholder);
     }
 
     @Inject(method = "take(Ljava/io/File;Ljava/lang/String;IILcom/mojang/blaze3d/pipeline/RenderTarget;)Lnet/minecraft/network/chat/Component;", at = @At("RETURN"))
