@@ -8,6 +8,8 @@ import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+import java.util.Objects;
+
 //? if >=1.21 {
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 //?} else {
@@ -19,7 +21,7 @@ public class HideEntitiesMixin {
     @ModifyReturnValue(method = "shouldRender", at = @At("RETURN"))
     private boolean screencapper$hideInPanorama(boolean original, Entity entity) {
         if (!original || !HiddenLayers.hidesPlayers()) return original;
-        if (entity.equals(Minecraft.getInstance().player)) return true;
+        if (Objects.equals(entity, Minecraft.getInstance().player)) return true;
         return !HiddenLayers.hidesAllEntities() && !(entity instanceof Player);
     }
 }
