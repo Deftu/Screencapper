@@ -2,6 +2,7 @@ package dev.deftu.screencapper.mixin.input;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.deftu.screencapper.screenshot.capture.input.CaptureInput;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 
 //? if >=1.21 {
@@ -11,7 +12,6 @@ import org.spongepowered.asm.mixin.Unique;
 //?} else {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
-import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.injection.At;
 import org.lwjgl.input.Mouse;
 *///?}
@@ -25,18 +25,21 @@ import net.minecraft.client.input.MouseButtonInfo;
 *///?}
 public class MouseButtonMixin {
     //? if >=1.21.11 {
+    @AllowInjector.OriginalCall(reason = "Other mods must not act on clicks meant for the open capture wheel")
     @WrapMethod(method = "onButton")
     private void screencapper$clickWheel(long window, MouseButtonInfo info, int action, Operation<Void> original) {
         if (action == 0 || !screencapper$takeClick(info.button(), action)) original.call(window, info, action);
     }
     //?} else if >=1.21 {
-    /*@WrapMethod(method = "onPress")
+    /*@AllowInjector.OriginalCall(reason = "Other mods must not act on clicks meant for the open capture wheel")
+    @WrapMethod(method = "onPress")
     private void screencapper$clickWheel(long window, int button, int action, int modifiers, Operation<Void> original) {
         if (action == 0 || !screencapper$takeClick(button, action)) original.call(window, button, action, modifiers);
     }
     *///?}
 
     //? if >=1.21 {
+    @AllowInjector.OriginalCall(reason = "Other mods must not act on scrolling while the capture wheel is open")
     @WrapMethod(method = "onScroll")
     private void screencapper$scrollWheel(long window, double xOffset, double yOffset, Operation<Void> original) {
         if (!CaptureInput.blocksInput()) original.call(window, xOffset, yOffset);

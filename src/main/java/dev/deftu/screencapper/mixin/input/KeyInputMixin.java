@@ -2,6 +2,7 @@ package dev.deftu.screencapper.mixin.input;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.deftu.screencapper.screenshot.capture.input.CaptureInput;
+import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.Mixin;
 
 //? if >=1.21 {
@@ -10,7 +11,6 @@ import net.minecraft.client.KeyboardHandler;
 //?} else {
 /*import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
-import org.polyfrost.lint.annotations.AllowInjector;
 import org.spongepowered.asm.mixin.injection.At;
 import org.lwjgl.input.Keyboard;
 *///?}
@@ -24,12 +24,14 @@ import net.minecraft.client.input.KeyEvent;
 *///?}
 public class KeyInputMixin {
     //? if >=1.21.11 {
+    @AllowInjector.OriginalCall(reason = "Other mods must not act on keys meant for the open capture wheel")
     @WrapMethod(method = "keyPress")
     private void screencapper$blockKeys(long window, int action, KeyEvent event, Operation<Void> original) {
         if (!CaptureInput.onKey(event.key(), action)) original.call(window, action, event);
     }
     //?} else if >=1.21 {
-    /*@WrapMethod(method = "keyPress")
+    /*@AllowInjector.OriginalCall(reason = "Other mods must not act on keys meant for the open capture wheel")
+    @WrapMethod(method = "keyPress")
     private void screencapper$blockKeys(long window, int key, int scancode, int action, int modifiers, Operation<Void> original) {
         if (!CaptureInput.onKey(key, action)) original.call(window, key, scancode, action, modifiers);
     }
