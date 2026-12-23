@@ -8,6 +8,7 @@ deps.oneconfig = "1.12.1"
 
 publish.modrinth = "yzNFLSqx"
 publish.curseforge = "640948"
+publish.github = "Deftu/Screencapper"
 
 ["1.8.9"]
 deps.argentum = "1.1.0+63f3fb4"
