@@ -35,6 +35,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     private const val UPLOADING = "Uploading"
     private const val PRIVACY = "Privacy"
     private const val ABOUT = "About"
+    private const val SUPPORT = "Support"
 
     private const val PREVIEW = "Preview"
     private const val WHEEL = "Capture wheel"
@@ -322,6 +323,46 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
         category = ABOUT,
         subcategory = "Credits",
     )
+
+    val openDiscord by button(
+        name = "Discord",
+        text = "Join",
+        description = "Get help or suggest features.",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { ScreenshotActions.browse("https://go.deftu.dev/discord") }
+
+    val reportBug by button(
+        name = "Report a bug",
+        text = "Open",
+        description = "Open an issue on GitHub.",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { ScreenshotActions.browse("https://github.com/Deftu/Screencapper/issues") }
+
+    val copyDebugInfo by button(
+        name = "Debug info",
+        text = "Copy",
+        description = "Copies your versions and mod list, so you can paste them into a bug report.",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { DebugInfo.copy() }
+
+    val openKofi by button(
+        name = "Ko-fi",
+        text = "Open",
+        description = "Leave a tip if you enjoy the mod.",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { ScreenshotActions.browse("https://go.deftu.dev/kofi") }
+
+    val moreMods by button(
+        name = "More of my mods",
+        text = "Open",
+        description = "See my other mods on Modrinth.",
+        category = SUPPORT,
+        subcategory = SUPPORT,
+    ) { ScreenshotActions.browse("https://go.deftu.dev/modrinth") }
 
     init {
         hideIf(::metadataChatLines) { !metadataChat }
