@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A close button on the screenshot preview.
 
+### Changed
+
+- The screenshot preview's other buttons are now in the top left, with Delete first.
+
 ### Fixed
 
 - The screenshot preview's buttons now work while a menu is open on 26.3 and newer.

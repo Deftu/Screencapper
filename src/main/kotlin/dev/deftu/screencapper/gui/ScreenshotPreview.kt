@@ -9,9 +9,11 @@ import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.HoverInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -412,20 +414,20 @@ internal object ScreenshotPreview {
                     subtitle = "Click to view",
                     aspectRatio = aspect,
                     interactionSource = source,
-                    actions = {
-                        val actions = PreviewAction.entries
-                        for (index in actions.indices) {
-                            val action = actions[index]
-                            if (action.shown) key(action) { ActionButton(preview, action, target == index, now) }
+                    actions = { ActionButton(preview, PreviewAction.CLOSE, target == PreviewAction.CLOSE.ordinal, now) },
+                    badge = {
+                        if (hovered) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(PolyTheme.current.spacing.xs)) {
+                                val actions = PreviewAction.entries
+                                for (index in actions.indices.reversed()) {
+                                    val action = actions[index]
+                                    if (action.shown) key(action) { ActionButton(preview, action, target == index, now) }
+                                }
+                            }
                         }
                     },
                 ) {
                     Picture(preview, name, now)
-                    if (hovered) {
-                        Box(Modifier.align(Alignment.BottomEnd).padding(PolyTheme.current.spacing.m)) {
-                            ActionButton(preview, PreviewAction.CLOSE, target == PreviewAction.CLOSE.ordinal, now)
-                        }
-                    }
                 }
             } else {
                 val shape = PolyTheme.current.shapes.medium
