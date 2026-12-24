@@ -47,6 +47,7 @@ import dev.deftu.screencapper.config.ScreencapperConfig
 import dev.deftu.screencapper.gui.wheel.WheelGraphics
 import dev.deftu.screencapper.screenshot.Screenshot
 import dev.deftu.screencapper.screenshot.capture.HighResCapture
+import dev.deftu.screencapper.screenshot.capture.input.InputBridge
 import kotlinx.coroutines.awaitCancellation
 import net.minecraft.client.Minecraft
 import org.polyfrost.compose.backend.asComposeImageBitmap
@@ -78,7 +79,6 @@ private const val EXIT_MS = 300f
 private const val FEEDBACK_MS = 1200L
 private const val MAX_BITMAP_WIDTH = 960
 private const val NO_TARGET = -1
-private const val LEFT_BUTTON = 0
 private const val POINTER_STALE_NANOS = 250_000_000L
 
 private enum class PreviewAction(val label: String, val icon: String, val doneLabel: String = label) {
@@ -315,7 +315,7 @@ internal object ScreenshotPreview {
     }
 
     private fun click(button: Int, pressed: Boolean): Boolean {
-        if (button != LEFT_BUTTON) return false
+        if (!InputBridge.isLeftButton(button)) return false
         if (!pressed) {
             val target = pressedTarget
             if (target == NO_TARGET) return false

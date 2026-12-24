@@ -47,6 +47,14 @@ internal object InputBridge {
 
     fun isEscape(key: Int): Boolean = key == ESCAPE
 
+    fun isLeftButton(button: Int): Boolean {
+        //? if >=1.21 {
+        return button == InputConstants.MOUSE_BUTTON_LEFT
+        //?} else {
+        /*return button == 0
+        *///?}
+    }
+
     fun wheelClick(button: Int): WheelClick {
         //? if >=1.21 {
         return wheelClick(button, InputConstants.MOUSE_BUTTON_LEFT, InputConstants.MOUSE_BUTTON_RIGHT, buttonsSwapped())
