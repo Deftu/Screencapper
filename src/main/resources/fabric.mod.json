@@ -66,5 +66,12 @@
     "conflicts": {
         "smoothloadingscreen": "*",
         "fasterscreenshots": "*"
+    },
+    "custom": {
+        "modmenu": {
+            "links": {
+                "modmenu.discord": "https://discord.gg/ubpYRpUknB"
+            }
+        }
     }
 }
