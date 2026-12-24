@@ -330,7 +330,7 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
         description = "Get help or suggest features.",
         category = SUPPORT,
         subcategory = SUPPORT,
-    ) { ScreenshotActions.browse("https://go.deftu.dev/discord") }
+    ) { ScreenshotActions.browse("https://discord.gg/ubpYRpUknB") }
 
     val reportBug by button(
         name = "Report a bug",
