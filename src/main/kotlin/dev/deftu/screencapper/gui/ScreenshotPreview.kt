@@ -87,6 +87,7 @@ private enum class PreviewAction(val label: String, val icon: String, val doneLa
     OPEN("Open", "external-link"),
     OPEN_FOLDER("Open folder", "folder"),
     DELETE("Delete", "trash", "Deleted"),
+    CLOSE("Close", "close"),
     VIEW("View", "maximise");
 
     val shown: Boolean
@@ -96,6 +97,7 @@ private enum class PreviewAction(val label: String, val icon: String, val doneLa
             OPEN -> ScreencapperConfig.previewOpen
             OPEN_FOLDER -> ScreencapperConfig.previewOpenFolder
             DELETE -> ScreencapperConfig.previewDelete
+            CLOSE -> false
             VIEW -> false
         }
 }
@@ -152,6 +154,8 @@ internal object ScreenshotPreview {
     private var settled = false
     private var overScreenAt = 0L
     private var pressedTarget = NO_TARGET
+    private var pressedPreview: ActivePreview? = null
+    private var laidOut: ActivePreview? = null
 
     private val durationMs: Long get() = (ScreencapperConfig.previewDuration * 1000f).toLong()
 
@@ -269,6 +273,11 @@ internal object ScreenshotPreview {
             }
 
             PreviewAction.DELETE -> if (ScreenshotActions.delete(screenshot)) preview.dismissedAt = System.currentTimeMillis()
+
+            PreviewAction.CLOSE -> {
+                val now = System.currentTimeMillis()
+                if (now < preview.exitStart(now, durationMs)) preview.dismissedAt = now
+            }
         }
     }
 
@@ -281,6 +290,7 @@ internal object ScreenshotPreview {
         if (!takesPointer()) return NO_TARGET
         val x = HudInput.pointerX * McWindow.windowWidth() / McWindow.guiWidth().coerceAtLeast(1)
         val y = HudInput.pointerY * McWindow.windowHeight() / McWindow.guiHeight().coerceAtLeast(1)
+        if (contains(PreviewAction.CLOSE.ordinal, x, y)) return PreviewAction.CLOSE.ordinal
         for (index in 0 until PreviewAction.VIEW.ordinal) if (contains(index, x, y)) return index
         return if (contains(PreviewAction.VIEW.ordinal, x, y)) PreviewAction.VIEW.ordinal else NO_TARGET
     }
@@ -310,11 +320,13 @@ internal object ScreenshotPreview {
             val target = pressedTarget
             if (target == NO_TARGET) return false
             pressedTarget = NO_TARGET
-            val preview = active
-            if (preview != null && target == clickTarget()) run(preview, PreviewAction.entries[target])
+            val preview = pressedPreview
+            pressedPreview = null
+            if (preview != null && preview === active && target == clickTarget()) run(preview, PreviewAction.entries[target])
             return true
         }
         pressedTarget = clickTarget()
+        pressedPreview = if (pressedTarget != NO_TARGET) laidOut else null
         return pressedTarget != NO_TARGET
     }
 
@@ -346,6 +358,7 @@ internal object ScreenshotPreview {
         DisposableEffect(Unit) {
             onDispose {
                 settled = false
+                if (laidOut === preview) laidOut = null
                 forget(PreviewAction.VIEW)
             }
         }
@@ -375,7 +388,10 @@ internal object ScreenshotPreview {
                 .align(BiasAlignment(position.column - 1f, position.row - 1f))
                 .padding(margin)
                 .width(width)
-                .onGloballyPositioned { record(PreviewAction.VIEW, it) }
+                .onGloballyPositioned {
+                    laidOut = preview
+                    record(PreviewAction.VIEW, it)
+                }
                 .graphicsLayer {
                     if (motion) {
                         val travel = maxOf(1f - enter, exit)
@@ -405,6 +421,11 @@ internal object ScreenshotPreview {
                     },
                 ) {
                     Picture(preview, name, now)
+                    if (hovered) {
+                        Box(Modifier.align(Alignment.BottomEnd).padding(PolyTheme.current.spacing.m)) {
+                            ActionButton(preview, PreviewAction.CLOSE, target == PreviewAction.CLOSE.ordinal, now)
+                        }
+                    }
                 }
             } else {
                 val shape = PolyTheme.current.shapes.medium
