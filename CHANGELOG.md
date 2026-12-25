@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.8.1] - 2026-12-25
+
+### Added
+
+- A Discord link in Mod Menu, which also shows in the mod's settings with OneConfig 1.13.0 or newer.
+
+### Changed
+
+- The Discord button in the Support category now opens the invite directly.
+
 ## [2.8.0] - 2026-12-24
 
 ### Added
