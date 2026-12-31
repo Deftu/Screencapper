@@ -233,7 +233,7 @@ object ScreenshotActions {
     }
 
     fun notifySuccess(title: String, message: String) {
-        Notifications.success(title, message)
+        if (ScreencapperConfig.displayNotifications) Notifications.success(title, message)
     }
 
     fun notifyError(title: String, message: String) {
