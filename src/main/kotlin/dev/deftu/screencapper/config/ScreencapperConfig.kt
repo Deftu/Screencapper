@@ -70,6 +70,8 @@ object ScreencapperConfig : KtConfig("screencapper.json", Screencapper.NAME, Cat
     var shutterSound by switch(name = "Shutter sound", def = true, description = "Plays a camera shutter when you take a screenshot.", category = GENERAL, subcategory = GENERAL)
     var shutterVolume by slider(name = "Volume", def = 100f, description = "How loud the shutter is.", category = GENERAL, subcategory = GENERAL, unit = "%", min = 0f, max = 100f, step = 5f)
 
+    var displayNotifications by switch(name = "Display Notifications", def = true, description = "Displays a notification when some events happen like copying an screenshot to your clipboard.", category = GENERAL, subcategory = GENERAL)
+
     var advancementShots by switch(name = "Screenshot advancements", def = false, description = "Takes a screenshot when you earn an advancement.", category = GENERAL, subcategory = GENERAL)
 
     val resetTitlePanorama by button(
